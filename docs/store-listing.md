@@ -236,7 +236,7 @@ Pierwsza wersja Darka: otwiera się na własnym ekranie, po polsku i we własnyc
 On Android 13 and later, Darek now opens in Polish on the very first launch, as he already did on older phones.
 ```
 
-**Polish** — 110/500:
+**Polish** — 108/500:
 
 ```
 Na Androidzie 13 i nowszym Darek od pierwszego uruchomienia mówi po polsku, tak jak na starszych telefonach.
@@ -414,16 +414,16 @@ Gigs now come from the gig page: open it from Home or from Settings to see the g
 Fuchy są teraz na stronie z fuchami: otworzysz ją z ekranu głównego albo z Ustawień, zobaczysz fuchy zatwierdzone przez MaksForge i zainstalujesz jedną jednym dotknięciem. Darek sam je aktualizuje, a aktualizacja, która chce więcej, czeka na ciebie. Powiedz „Darek, zaktualizuj fuchy”, żeby sprawdzić od razu. Fuchy z wulgaryzmami są ukryte, dopóki ich nie włączysz w Ustawieniach. Coś nie tak z fuchą? Zgłoś ją w Twoich fuchach.
 ```
 
-### 0.15.1 — Credits name the helpers again
+### 0.15.1 — Nothing you can see
 
-**English** — 116/500:
-
-```
-In Credits, the heading above the people who helped with Darek is back; the installed app had been showing it blank.
-```
-
-**Polish** — 110/500:
+**English** — 75/500:
 
 ```
-W Podziękowaniach wrócił nagłówek nad osobami, które pomogły przy Darku; w zainstalowanej aplikacji był pusty.
+Fixes in how the app is built and checked; nothing you see or hear changes.
+```
+
+**Polish** — 104/500:
+
+```
+Poprawki w tym, jak aplikacja jest budowana i sprawdzana; nic, co widzisz ani słyszysz, się nie zmienia.
 ```
