@@ -179,7 +179,10 @@ Console matches. A new permission, foreground service or data type is a Console 
       ([`phase-F.md`](phase-F.md), *With F*). `aab-permissions.py` no longer stops such a build, so
       this line is the only gate. Tick when F's release carries all four. Done 2026-11-28: the
       policy, the listing and `play-app-content.md` rewritten, and the Data safety re-answered
-      (approximate location collected) and published.
+      (approximate location collected) and published. The rewritten listing reached the Console
+      by hand the same day: both locales' short and full descriptions as `play-metadata.py`
+      renders them, and the sixth screenshot per language, sent for review that evening
+      (`store-listing.md`).
 
 ## Phase F — the weather fucha from the fuchy page
 
@@ -210,8 +213,8 @@ Console matches. A new permission, foreground service or data type is a Console 
       and content rating in the same release. Done 2026-11-28: R2's page half and R4–R6 read
       (`phase-F.md`, *Readings*); the Data safety published and the content rating re-submitted,
       ratings unchanged (`play-app-content.md`). `art/play-screenshots/6_fuchy-page-{pl,en}.png`
-      show the page and go up with the first production promotion, the one workflow with
-      `update_listing` (`RELEASING.md`).
+      show the page and were uploaded by hand in the Console on 2026-11-28, with the rewritten
+      descriptions, and sent for review (`store-listing.md`).
 
 ## Owed to the owner's phone
 
