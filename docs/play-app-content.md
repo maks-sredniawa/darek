@@ -106,20 +106,33 @@ the tip is the only answer that brings Brazil back to L.
 In the Console the questionnaire shows one section at a time, and *Next* stays disabled until *Save*
 has been pressed.
 
-**Owed with phase F's checkpoint F (0.15.0), in the Console sitting before that release leaves
-internal testing.** Not yet re-read: on 2026-11-28 a new questionnaire through the Playwright MCP
-closed the tab as soon as the email field took focus (another extension's frame on email fields
-detaches Chrome's debugger), so the questionnaire's wording was not reached and nothing was
-submitted. The 2026-10-31 rating stands until then. Re-read it for two things F brings, and record
-the answers here:
+**Re-submitted 2026-11-28 for phase F's checkpoint F (0.15.0)** and sent for review from Publishing
+overview the same evening. The ratings IARC returned are unchanged: PEGI 3, ESRB Everyone, USK all
+ages, the *3* level elsewhere, Brazil 14+ for the tip; the summary now adds *App features or promotes
+online content*. The questionnaire's sections and the answers given, in its own wording:
 
-- **Fuchy from outside the page.** Anyone can write a `.darek` file and the user can install it from
-  a file, behind the strong warning (ADR-0015). It holds Commands and fixed Replies, not messages
-  between users, and nothing is shared from the app; **assumed** *No* to user interaction and
-  user-generated sharing, to be checked against IARC's own wording.
-- **Profanity.** A fucha flagged *Wulgaryzmy* can make Darek swear. The page hides those until the
-  user turns them on in Settings, and on 2026-11-23 the page lists none. **Assumed** unchanged while
-  none is listed; the first approved fucha with the flag re-answers the language question first.
+- *Downloaded app* — "Does the app contain any ratings-relevant content (e.g. sex, violence,
+  language) downloaded as part of the app package (code, assets)?" **No.**
+- *User content sharing* — "Does the app natively allow users to interact or exchange content with
+  other users through voice communication, text or sharing images or audio?" **No.** A `.darek`
+  file reaches the app through the system file picker, from outside it (ADR-0015); nothing passes
+  between users inside Darek.
+- *Online content* — "Does the app feature or promote content that isn't part of the initial app
+  download, but can be accessed from the app?" **Yes**: the fuchy page and the fuchy it lists, and
+  the forecasts *Pogoda* fetches. Its follow-ups, each about "content that sellers create as part of
+  the app catalogue", not user-generated content — violent material, sexual material or nudity,
+  "any potentially offensive language", references to illegal or recreational drugs — all **No**.
+  On 2026-11-28 the page lists only *Pogoda*. **The first approved fucha flagged *Wulgaryzmy*
+  re-answers the language question before it is listed**, even though the page hides it until the
+  user turns profanity on.
+- *Promotion or sale of age-restricted products or activities* — **No.**
+- *Miscellaneous* — shares "current and precise physical location with other users" **No**; purchase
+  digital goods **Yes** (the tip), with random items such as loot boxes **No**; cash rewards, gift
+  cards, play-to-earn, crypto or NFTs **No**; web browser or search engine **No**; primarily news or
+  educational **No**.
+
+The questionnaire's email field breaks the Playwright MCP: focusing it lets another extension's frame
+detach Chrome's debugger and closes the tab. Setting its value from script, without focus, works.
 
 Would change: user-generated content, communication between users, or a link out to anything that
 has either. A support `mailto:` hand-off is not user-to-user communication — it opens the user's own
@@ -164,9 +177,8 @@ the listing.
 **Approximate location collected, no data shared**, since 2026-11-28 (below). Until then, from
 2026-10-31, *"No data collection declared"* and *"No data shared with third parties"*.
 
-**Re-answered 2026-11-28 for phase F's checkpoint F (0.15.0)** and saved; *Submit 1 change for
-review* on Publishing overview (managed publishing off) is still owed — see *Before the next upload*
-in `DOD.md`. The answers given:
+**Re-answered 2026-11-28 for phase F's checkpoint F (0.15.0)**, sent for review and published the
+same day (managed publishing off). The answers given:
 
 - *Does your app collect or share any of the required user data types?* **Yes.**
 - *Is all of the user data collected by your app encrypted in transit?* **Yes**, HTTPS only
