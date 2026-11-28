@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.15.1](https://github.com/maks-sredniawa/darek/compare/v0.15.0...v0.15.1) (2026-11-28)
+
+
+### Bug Fixes
+
+* keep the helpers heading in release builds, and check whole strings in aab-locale ([5c1b7ad](https://github.com/maks-sredniawa/darek/commit/5c1b7adbcb5670f2744e15e82807fd440bf06570))
+
 ## [0.15.0](https://github.com/maks-sredniawa/darek/compare/v0.14.0...v0.15.0) (2026-11-23)
 
 
