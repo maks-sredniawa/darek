@@ -50,17 +50,17 @@ was extracted from and the first app built from it settled on exactly this split
   once. No fucha calls a Number or reads location here: calling stays phase 3's, location waits for
   the first fucha that needs it. The `darek-fuchy` repo and the builder on the site are their own
   project. 2026-11-13: planned
-- [ ] **Phase 3** — Safe for a stranger: the user's Numbers for the built-in Commands, which brings
-  `CALL_PHONE` and the call into the release, the user's own Reply text for each Command
-  (ADR-0014), and the first-run path. Before a Command that calls can fire, phase 1's R1 is finished
-  and its R2 taken; under Daria, her name and Decoys are read with `GATE` in the grammar, on the
-  shipping grammar, against real voices, to
-  [phase 1's bar](phase-1.md#the-question-in-the-form-that-can-be-measured); and under either Persona
-  the hold after the name is read against a Command in a second voice (ADR-0009, [`DOD.md`](DOD.md));
-  a fucha that calls a Number arrives here too. It freezes `CALL_PHONE` and the
+- [ ] **Phase 3** ([`phase-3.md`](phase-3.md)) — Safe for a stranger: a Number per Command that
+  calls, typed where it is switched on, which brings `CALL_PHONE` and the call into the release; a
+  fucha from outside may call; the user's own Reply text for each Command (ADR-0014); the first run
+  as a card on Home that opens the Fuchy page. A different Command is a different fucha, and the
+  recognition readings once owed before a call were dropped by the owner (2026-11-29). Its gate is a
+  dial from the background on HyperOS, on the owner's phone. It freezes `CALL_PHONE` and the
   `microphone` service type. *The door is already open*: closed testing started with phase 0's
   Alpha 0.2.0 (2026-10-31), so the microphone disclosure moved to phase 1, where `RECORD_AUDIO`
   arrives
+- [ ] **Phase W** — The website opens Darek: a page per fucha on maksforge.com with *„Zainstaluj w
+  Darku"*, an App Link into Darek's install screen. After phase 3 (the owner, 2026-11-29)
 - [ ] **Phase N** — Ship shape: Polish-first listing, screenshots, the foreground-service declaration
   and its video, the App content answers
 

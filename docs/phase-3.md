@@ -1,0 +1,298 @@
+# Phase 3 — A stranger sets up their own gate and Darek calls it
+
+Sequence lives in [`PLAN.md`](PLAN.md); the live worklist lives in [`DOD.md`](DOD.md). This phase
+builds the rest of ADR-0011 (the Gate call in the release), lifts ADR-0015's last fence (a fucha from
+outside may call), and uses ADR-0014's promise that any Polish text can be spoken. It leans on
+ADR-0009 (the grammar and the hold), ADR-0010 (Listening as a service) and ADR-0016 (both Personas).
+[`CONTEXT.md`](../CONTEXT.md) is owed two entries in B and D: *Number* is typed for a Command that
+calls when it is switched on, and kept with that fucha; *Reply* can be the user's own text.
+
+**What closing this phase means.** Today a release can do everything but call: *„otwórz bramę"* is in
+Darek's own fucha, but only the debug build has a Number field and `CALL_PHONE`. After this phase a
+stranger who installs Darek from Play is led from Home to the Fuchy page, switches on *otwórz bramę*
+or an approved fucha that calls, types the gate's Number there, and *„Darek, otwórz bramę"* calls it
+with the screen off, after the Reply and the cancel window. Every Command's Reply can be rewritten.
+A device is asked: on a fresh install of the release, with only that path followed, does the phrase
+end in an outgoing call to the typed Number, and does *„anuluj"* in the window stop it?
+
+**Where `PLAN.md`'s paragraph is already wrong.** Three decisions taken while planning (the owner,
+2026-11-29) narrow it:
+
+- **A different Command is a different fucha.** Darek's own fucha keeps *powiedz coś*, *otwórz
+  bramę* and *zaktualizuj fuchy*, and gains nothing. A garage or a wicket is an approved fucha on the
+  page that calls a Number the user types. PLAN's *"Numbers for the built-in Commands"* is one Number
+  for one built-in Command, and the same field for every fucha that calls.
+- **The recognition readings owed before a Command that calls can fire are dropped.** `DOD.md` owed
+  four: R1 finished, R2, Daria's name and Decoys with `GATE` in the grammar, and the hold read
+  against a Command in a second voice. The owner, from daily use: the voice Commands work well, and
+  each new Command should be a fucha that is simple to add, not a new round of readings. What stands
+  between a misheard phrase and a call is what ADR-0011 already built: the Reply, then about 2 s in
+  which *„anuluj"* stops it. ADR-0009's hold stays as it is, Commands that call included.
+- **The first run is the Fuchy page.** No wizard: Home shows one card, *„Co ma robić Darek?"*, until
+  Darek counts as configured, and it opens the Fuchy page, where *otwórz bramę* sits beside the
+  fuchy from maksforge.com (section 5).
+
+---
+
+## 0. What this phase inherits
+
+- **The Number is debug-only and single.** `app/src/debug/.../listen/GateNumber.kt` holds one Number
+  in `SharedPreferences`; `src/release` has a stub that returns none. `enabledCommands(on, number)`
+  drops every Command that calls when that one Number is missing, so every Command that calls shares
+  it. `CALL_PHONE` is in `app/src/debug/AndroidManifest.xml` only, and `scripts/aab-permissions.py`
+  keeps it out of the release.
+- **Calling is Darek's own.** `Action.CALL` is `ownOnly`, so a fucha from outside that declares it is
+  greyed out, *„Wymaga nowszej wersji Darka"* (phase F, section 2). `Permission.CALL` and its line on
+  the install screen (*„Dzwonienie pod numer"*) already exist.
+- **A fucha's per-user state is `FuchaState`** in `Fuchy.kt`: on or off, the grants, and the
+  weather's city. A fresh install (a new signature over an approved fucha, ADR-0015) starts it empty.
+  ADR-0015 says that clears the Numbers too; with Numbers in `FuchaState` it does so for free.
+- **The dial path is built and read.** The cancel window, `CANNOT_HEAR`, the spoken refusal, and the
+  pause around the call (`AudioManager.getMode()`) are phase 1's and 2's, read on the emulators from
+  API 26 to 37 with the app swiped away and the screen asleep (phase 2, *The verdict*).
+- **Two things are still unread, both owed to the owner's phone.** Whether HyperOS on Android 16 lets
+  `placeCall` go through from the Listening service with the screen off (ADR-0011, *Consequences*;
+  `DOD.md`, *Owed to the owner's phone*), and ADR-0011's open case: a Command that calls whose Reply
+  failed to play while nobody is looking at the screen.
+- **The asymmetry that shapes the phase:** the internal track is only the owner (`RELEASING.md`), so a
+  release is the cheapest way to put the real path on his phone. Every checkpoint ships to internal
+  as it merges, and checkpoint A's reading is taken from that build rather than from a debug install.
+
+## What is in, and what is deliberately not
+
+**In:** a Number per Command that calls, typed when it is switched on and kept in its fucha's state;
+`CALL_PHONE` in the release, asked when the first Number is saved; the debug Number field and its
+store removed; a fucha from outside may call; ADR-0011's unheard-Reply rule decided and built; the
+user's own Reply for every Command whose Reply is spoken; the first-run card and Darek's own fucha on
+the Fuchy page; the first approved fucha that calls, in `darek-fuchy`; the privacy policy, Data
+safety and the listing for the call.
+
+**Not in, and each with a reason rather than a phase:**
+
+- **Garaż and furtka in Darek's own fucha.** The owner: a different Command is a different fucha
+  (above). Each phrase inside the APK would need its Decoys tuned and shipped with a release.
+- **A link from maksforge.com that opens Darek** (an App Link on `maksforge.com/darek-fuchy/...`, a
+  page per fucha with *„Zainstaluj w Darku"*). It is about sharing fuchy, not about a stranger's
+  first run, and it needs a page per fucha in `darek-fuchy`, an `assetlinks.json` on the site and a
+  verified link in the manifest. Its own small phase after this one (the owner, 2026-11-29).
+- **A contact picker for the Number.** `ACTION_PICK` on phone numbers needs no `READ_CONTACTS`, but
+  ADR-0011 says Darek never reads contacts, and a gate opener's SIM is rarely a saved contact. A gate
+  Number is typed once.
+- **A Number list shared between Commands.** ADR-0015 says the user *picks one of their own
+  Numbers*; a list to pick from is a second screen for a case nobody has (two Commands calling one
+  SIM). Each Command that calls has its own field; ADR-0015 is reworded in B.
+- **Hanging up** (`endCall`, `ANSWER_PHONE_CALLS`) for openers that answer. ADR-0011 defers it until
+  an opener needs it; none has.
+- **A SIM per Command.** Dual-SIM phones dial on the default SIM (ADR-0011).
+- **A first-run wizard.** The microphone is asked on the first *Słuchaj* (`PLAN.md` rule 4), the
+  Persona is a Settings row, and the Number is asked where the Command is switched on. A wizard would
+  ask all three before the user has chosen to do anything.
+
+**The tempting one: letting the user type their own phrase.** The editor for the Reply sits right
+next to where a phrase would go, and it looks like one more field. ADR-0009 and ADR-0013 refuse it:
+Vosk drops words outside its model, and a phrase nobody chose Decoys for is a false call waiting to
+happen. A new phrase is a new fucha, which passes the vocabulary check at install.
+
+---
+
+## Checkpoints
+
+| | Checkpoint | Merges | Depends on |
+| --- | --- | --- | --- |
+| **A** | **The gate** — a dial from the Listening service with the screen off on HyperOS, Android 16 | no commit if verdict 1 | B's internal release |
+| **B** | **The Number**: per Command, in `FuchaState`, asked when a Command that calls is switched on; `CALL_PHONE` in the release; the unheard-Reply rule; the debug Number goes | `feat:` | — |
+| **C** | **Fuchy that call**: `Action.CALL` no longer own-only; the install screen and updates for it; the first approved fucha that calls, in `darek-fuchy` | `feat:` | B |
+| **D** | **Your own Reply**: an editor per Command whose Reply is spoken, with *restore* | `feat:` | — |
+| **E** | **The first run**: the card on Home, Darek's own fucha on the Fuchy page | `feat:` | B |
+
+**Why the gate comes after B and not before it.** The gate cannot be read on any phone that is easy to
+reach: the test phone has no SIM and the emulators do not run HyperOS. The cheapest build that puts
+the release's own path on the owner's phone is B's internal release, which the owner installs from
+Play like a stranger would. B is small and every verdict below keeps it (the Number and the editor
+are needed whichever way the dial goes), so building it first spends nothing on a bet.
+
+**D and E are independent of each other.** D needs no Number and can merge first; E needs B because
+its card's condition, *configured*, depends on a Command that calls having a Number.
+
+---
+
+## 1. The gate: does HyperOS let Darek dial from the background?
+
+### The question, in the form that can be measured
+
+On the owner's phone (`132bc856`, API 36, HyperOS), with the internal release that ships B, a Number
+saved for *otwórz bramę*, Listening started and then the app swiped away and the screen off for at
+least a minute: does *„Darek, otwórz bramę"* end in an outgoing call, read as `cancel window=DIAL` in
+`DarekListen` and the call in `adb shell dumpsys telecom`? And does *„anuluj"* in the window end in
+`cancel window=CANCELLED` and no call? **Each dial opens the owner's gate, so each try needs his
+go-ahead in chat** (`CLAUDE.md`). The owner may instead take it himself at his gate and report what
+happened; that is a reading too, with the log pulled afterwards.
+
+### The apparatus
+
+The release build, `adb logcat -s DarekListen DarekVoice`, `adb shell dumpsys telecom`. Nothing new.
+
+### The verdicts, decided now rather than argued about later
+
+1. **The call goes out, and *„anuluj"* stops it** → A closes; C and E merge on top.
+2. **HyperOS blocks or delays `placeCall` from the service** (no outgoing call, or one only once the
+   screen is on) → ADR-0011 is reopened with the owner before more code. The likely way through is a
+   full-screen notification the user taps to dial, which changes what *with the screen off* promises
+   in the listing and the policy.
+3. **The call goes out but the cancel window cannot hear** (`CANNOT_HEAR` with the screen off) →
+   autostart and the battery exemption are re-read with `scripts/device-gate.py`; if they are granted,
+   the same as verdict 2.
+
+### The verdict, taken *(date)*
+
+*(Not yet taken.)*
+
+## 2. The Number (B)
+
+**Where it lives.** `FuchaState` gains `numbers: Map<String, String>`, a Command's ID to its Number,
+stored with the rest of the state under the fuchy key. Darek's own fucha has a `FuchaState` like any
+other. A fresh install starts the map empty (ADR-0015); an ordinary update keeps the Numbers of
+Commands it still has and drops the rest.
+
+**What a Number is.** What the user typed, with spaces, dashes and brackets removed: digits, and one
+`+` in front. At least 3 digits, at most 15 (E.164). Nothing else is checked: whether the opener's SIM
+answers is the opener's business, and a premium-rate check would need a list per country. Stored as
+normalised, shown as typed.
+
+**When it is asked.** Switching on a Command that calls, or a fucha holding one, opens a sheet with a
+Number field per Command that calls and has none. *Save* stores them and, if `CALL_PHONE` is not
+granted, asks for it there (rule 4's table already says so). Without a Number the fucha still
+switches on, its Command that calls stays out of `enabledCommands` (as today), and *Your gigs* shows
+that Command with *„Brak numeru"* and a tap to set it. Denying `CALL_PHONE` keeps the Number: the
+dial then fails as ADR-0011 says, spoken (*„Nie udało się zadzwonić"*), and Settings shows a
+`WarningBanner` while a Command that calls is on and the permission is missing.
+
+**Where it is changed.** *Your gigs* → the fucha → each Command that calls, with its Number and an
+edit button. Clearing it switches that Command off.
+
+**`enabledCommands`** takes the states instead of one Number: a Command that calls is enabled only
+with its own Number. `Listening.dial()` takes the firing Command's Number.
+
+**The debug Number goes.** `GateNumber` in `src/debug` and `src/release`, and the debug Settings
+field, are deleted. The debug build reaches the same sheet as the release.
+
+**The unheard Reply (ADR-0011's open case).** A Command that calls whose Reply could not be played
+(the voice failed to load, synthesis or playback failed) dials only if Darek's own screen is in the
+foreground when the cancel window ends. Otherwise it does not dial, and the notification says so:
+*„Nie zadzwoniłem: nie mogłem powiedzieć, co robię."* A call nobody heard announced is exactly the
+silent dial ADR-0011's consent line rules out. A pure function decides it (Tests).
+
+Copy (English, translated per `translator-brief.md`):
+
+- Sheet title: *„Number for {command}"*; field label *„Phone number"*; helper *„The number of your
+  gate opener's SIM. Darek calls it when you say the Command."*; buttons *„Save"*, *„Not now"*.
+- *Your gigs*: *„No number"*; *„Set the number"*.
+- Banner: *„Darek can't call: allow calls for Darek."* with *„Allow"*.
+- Notification on the unheard Reply: *„I didn't call: I couldn't say what I was doing."*
+
+## 3. Fuchy that call (C)
+
+- **`Action.CALL` loses `ownOnly`.** A fucha from outside may declare it, and so `Permission.CALL`.
+  The grant is asked like any other at switch-on (phase F), and the Number sheet follows it.
+- **The install screen** already lists *„Dzwonienie pod numer"*. It gains one line under it:
+  *„Dzwoni tylko pod numer, który sam wpiszesz."* (English: *„It only calls a number you type in
+  yourself."*), true by construction, since a fucha never carries a Number (ADR-0015).
+- **An unapproved fucha that calls** installs behind the strong warning, as any unapproved fucha does,
+  and switches on only after the user types its Number. Nothing more: the Number is the consent
+  (ADR-0011), and the user typed it.
+- **The clash rules** need nothing new: the containment rule (*„otwórz bramę dwa"* holds *„otwórz
+  bramę"*) already keeps two calling phrases from both being on.
+- **The first approved fucha that calls** is written in `darek-fuchy` (outside this repo): *Bramy*,
+  with *„otwórz garaż"* and *„otwórz furtkę"*, each its own Reply and Decoys, passing that repo's
+  vocabulary check and signed like *Pogoda*. It is what E's card shows a stranger next to *otwórz
+  bramę*.
+
+## 4. Your own Reply (D)
+
+- **Which Commands.** Every Command whose Reply is spoken as written (`Action.speaksReply`): *powiedz
+  coś*, *otwórz bramę*, any fucha's. Not the weather or *zaktualizuj fuchy*, which build what they say.
+- **Where it lives.** `FuchaState` gains `replies: Map<String, String>`. Empty means the fucha's own
+  Reply, in the Persona's gender as now. The user's text is one text, spoken by whichever Persona is
+  chosen: the user wrote it, so its grammar is theirs.
+- **The editor.** *Your gigs* → the fucha → each Command: its phrase, its Reply in a text field, a
+  *Play* button that speaks it in the chosen Persona's voice, and *Restore* back to the fucha's own.
+  At most 200 characters: a Reply is an acknowledgement, and the cancel window waits for it to end.
+- **Speaking it.** ADR-0014's rules read any Polish text, numbers included. Characters the rules
+  cannot voice are dropped, not spoken as noise; the editor's *Play* is how the user hears that.
+- **The watchdog** already scales with the clip (`ReplyEnd`, phase 1), so a longer Reply is not cut
+  off.
+
+Copy: *„Reply"*, *„What Darek says when this Command fires"* (*Daria* when chosen), *„Play"*,
+*„Restore"*, *„Up to 200 characters."*
+
+## 5. The first run (E)
+
+- **The card.** Home shows *„Co ma robić Darek?"* (*Daria* when chosen; English *„What should Darek
+  do?"*) with *„Choose"*, above everything but the Listening switch, while Darek does not count as
+  configured (ADR-0015, *Consequences*: an enabled Command that calls, or any enabled Command from a
+  fucha the user installed). It goes the moment he does, with no dismiss button: a stranger who only
+  wants *powiedz coś* still sees where the rest is.
+- **It opens the Fuchy page**, which gains Darek's own fucha at the top, marked *„Wbudowana"*, with
+  *otwórz bramę* and a switch, so the gate and the fuchy from maksforge.com are one list. Switching
+  *otwórz bramę* on there opens the Number sheet (section 2). The page still needs the network for
+  the rest of the list; offline, Darek's own fucha shows alone with the page's usual offline line.
+- ***„Stary, nie mam żadnej fuchy."*** stays as it is: it is already the answer while Darek is not
+  configured, and the card is where it points.
+
+---
+
+## Tests
+
+`PLAN.md` rule 3's second clause:
+
+- **Number normalisation.** Spaces, dashes and brackets go; one leading `+` stays; fewer than 3 or
+  more than 15 digits, or anything else, is refused. Fails towards dialling something the user did
+  not type.
+- **`enabledCommands` per Command.** A Command that calls is enabled only with its own Number;
+  another Command's Number never enables it. Fails towards calling a Number meant for another gate.
+- **Numbers across an update.** A fresh install clears them; an ordinary update keeps those of
+  Commands it still has, by ID, and drops the rest. Fails towards a new signature inheriting the
+  user's gate.
+- **The unheard-Reply rule.** Reply failed and Darek's screen not in the foreground → no dial; Reply
+  played → dial; Reply failed with the screen in the foreground → dial. Fails towards a silent call.
+- **The card's condition** is *configured* and nothing else: `powiedz coś` alone keeps it, *otwórz
+  bramę* with a Number or the weather removes it. Fails towards hiding the way in from a stranger.
+
+## Documents this phase amends
+
+- **ADR-0011**: the unheard-Reply rule (section 2); calls come from any fucha, with a Number typed
+  per Command.
+- **ADR-0015**: a Command that calls gets a Number typed for it, not picked from a list; `call` is
+  open to every fucha.
+- **ADR-0009**: the hold's reading is dropped by the owner (2026-11-29), and Commands that call keep
+  the hold.
+- **`CONTEXT.md`**: *Number*, *Reply* (above).
+- **`PLAN.md`**: phase 3's paragraph; the website link as its own phase.
+- **`DOD.md`**: the *Owed before a Command that calls can fire* section struck with the owner's
+  reason; the gate reading joins *Owed to the owner's phone*.
+- **The privacy policy** and **`play-app-content.md`**: `CALL_PHONE` in the release; the Number is
+  stored on the phone, included in Android's own backup like every setting (ADR-0005), and leaves it
+  only as the call itself. Data safety: still no phone numbers collected, since none is sent to
+  anyone but the phone network as a call the user asked for; re-read against Play's definitions in B.
+- **`store-listing.md`**: the full description says how to set up the gate.
+- **`scripts/aab-permissions.py`**: `CALL_PHONE` moves from FORBIDDEN to EXPECTED.
+
+## Known gaps, deliberately
+
+- **No recognition reading before calling.** Dropped by the owner (above). A false match costs a
+  Reply and a 2 s window, and then a call to the user's own gate.
+- **A premium-rate Number is not detected.** The user typed it; the consent is theirs (ADR-0011).
+- **The unheard-Reply rule reads the foreground, not the user's eyes.** A screen on in a pocket with
+  Darek in front would dial. Closing it would need the proximity sensor; the case is rare.
+
+## Readings
+
+`PLAN.md` rule 3. The owner's phone needs autostart and the battery exemption re-read before A
+(`scripts/device-gate.py`; autostart lapses on its own), and every dial needs his go-ahead.
+
+| # | Reading | Command | Result |
+| --- | --- | --- | --- |
+| R1 | A: the background dial on HyperOS (section 1) | `adb logcat -s DarekListen`, `adb shell dumpsys telecom` | *(not yet taken)* |
+| R2 | A stranger's path on a fresh emulator: card → Fuchy page → *otwórz bramę* on → Number → `CALL_PHONE` → the phrase → `cancel window=DIAL` | `emulator-test`, the phrase by `injectAudio` | *(not yet taken)* |
+| R3 | A fucha that calls, from the page, on an emulator: grant, Number, its phrase dials | the same | *(not yet taken)* |
+| R4 | Your own Reply under both Personas, with digits in it | the same, `DarekVoice` | *(not yet taken)* |

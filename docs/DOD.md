@@ -221,34 +221,28 @@ Console matches. A new permission, foreground service or data type is a Console 
 - [ ] **Phase 2 on Android 16 and HyperOS** ([`phase-2.md`](phase-2.md), *The verdict*): the gate
       reading, which Android 16's emulator could not take, whether HyperOS kills the Listening
       service, autostart, and a night's battery. Phase 2 stays unticked until they are read.
+- [ ] **Phase 3's gate: a dial from the Listening service with the screen off on HyperOS**
+      ([`phase-3.md`](phase-3.md), section 1), from the internal release that ships checkpoint B.
+      Every try opens the gate, so each needs the owner's go-ahead, or he takes it at his gate and
+      the log is pulled afterwards.
 
 ## Owed before a Command that calls can fire
 
-Phase D is ticked on what it built and on the owner's voice; [`phase-D.md`](phase-D.md) has what
-that reading showed. ADR-0016's reading before she is trusted to call is still to do, and under either
-Persona the hold after the name (ADR-0009) has never been read against a Command that calls.
+**Dropped by the owner, 2026-11-29**, planning [phase 3](phase-3.md): the voice Commands work well in
+his daily use, and a new Command is a new fucha that should be simple to add, not a new round of
+readings. What stands between a misheard phrase and a call is ADR-0011's Reply and cancel window. The
+four readings this section held are struck, not deleted:
 
-- [ ] **Before a Command that calls can fire under Daria, read her name and Decoys** with `GATE` in
-      the grammar, on the shipping grammar, against real voices, to
-      [phase 1's bar](phase-1.md#the-question-in-the-form-that-can-be-measured),
-      reworded for her. That is the probe's Reading mode, which logs tokens, with the Decoys said in
-      phrases, *„Dario, otwórz bramę"* among them. **Her voice on the owner's phone** goes with it:
-      load, synthesis time and the marker, from the *say this* field, no dial.
-- [ ] **Before a Command that calls can fire under either Persona, read the hold on what it weakens**
-      (ADR-0009): on Home, the only place with the hold, with `GATE` in the shipping grammar, the
-      Persona's name, a 1 to 3 s gap, then *„otwórz bramę"* in a second voice. On the test phone,
-      which has no SIM, so a fire is a `reaction=GATE` line in `DarekListen` and no call. The bar is
-      [phase 1's](phase-1.md#the-question-in-the-form-that-can-be-measured): nothing fires. Whether a
-      Command that calls gets the hold at all is the owner's call on this reading.
-- [ ] **Before a Command that calls can fire, finish R1 and take R2** ([`phase-1.md`](phase-1.md),
-      *The verdict*). The owner stopped R1 on 2026-11-02. *„Otwórz bramę"* at 0.5 m read 8 of 9, so its
-      bar is undecided; the 3 m and radio groups have no usable score; the noise group ran about 35 s
-      of the script's 4 minutes; and two false fires on *„powiedz coś"* are open, *„Darek, powiedz mi
-      coś"* and one in noise, with no Decoys added or re-read. R2 stays open too: it was not taken, its
-      phone is the only one that can dial, and verdict 1's bar is both phones.
+- [x] ~~Before a Command that calls can fire under Daria, read her name and Decoys with `GATE` in the
+      grammar, against real voices, to phase 1's bar.~~ Dropped (above).
+- [x] ~~Before a Command that calls can fire under either Persona, read the hold on what it weakens
+      (ADR-0009).~~ Dropped (above); Commands that call keep the hold.
+- [x] ~~Before a Command that calls can fire, finish R1 and take R2 (`phase-1.md`, *The verdict*).~~
+      Dropped (above). R1 stopped 2026-11-02 with *„otwórz bramę"* at 8 of 9 at 0.5 m.
 
 A known gap, with no reading to take: *„Co tam, mordo?"* and *„Dziś 22°C…"* still sound odd in her
-voice at every setting tried (D2). A better voice or a line of her own fixes it.
+voice at every setting tried (D2). A better voice or a line of her own fixes it; phase 3's own Reply
+lets a user replace the first.
 
 ## Before the opt-in link goes out
 
