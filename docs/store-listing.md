@@ -476,3 +476,17 @@ Gigs from the gig page can now call a number too: a garage or a wicket is a gig 
 ```
 Fuchy ze strony z fuchami mogą teraz też dzwonić: garaż albo furtka to osobna fucha, a jej numer wpisujesz przy włączaniu, tak jak dla bramy. Przed instalacją fucha pokazuje, że dzwoni tylko pod numer wpisany przez ciebie. Uprawnienia fuch w Ustawieniach obejmują teraz też dzwonienie, więc cofniesz tę zgodę zainstalowanej fusze.
 ```
+
+### 0.18.1 — No empty address list for gigs that only call
+
+**English** — 210/500:
+
+```
+Switching on a gig that only calls, such as a garage or a wicket, showed “It connects only to:” in its permission question with nothing under it. That line now appears only for a gig that has addresses to list.
+```
+
+**Polish** — 216/500:
+
+```
+Przy włączaniu fuchy, która tylko dzwoni, na przykład garażu albo furtki, pytanie o zgodę pokazywało „Łączy się tylko z:” i nic pod spodem. Ten wiersz pojawia się teraz tylko przy fusze, która ma adresy do pokazania.
+```
