@@ -12,10 +12,10 @@ import app.darek.fuchy.Fucha
 import app.darek.fuchy.Fuchy
 import app.darek.fuchy.GrantDefault
 import app.darek.fuchy.Installed
+import app.darek.fuchy.Number
 import app.darek.fuchy.Permission
 import app.darek.fuchy.defaultFor
 import app.darek.fuchy.missingGrants
-import app.darek.fuchy.normalisedNumber
 import app.darek.fuchy.switchingOn
 import app.darek.listen.Command
 import app.darek.listen.Persona
@@ -53,7 +53,6 @@ sealed interface OffBecause {
     ) : OffBecause
 }
 
-/** A Command that calls, with its own Number or none (phase-3.md section 2). */
 data class Calling(
     val command: Command,
     val number: String?,
@@ -76,7 +75,6 @@ data class NumberField(
     val refused: Boolean = false,
 )
 
-/** The Number sheet: one field per Command that calls (phase-3.md section 2). */
 data class NumberAsk(
     val fields: List<NumberField>,
 )
@@ -221,7 +219,7 @@ class FuchyViewModel(
     /** An empty field clears that Command's Number, switching it off; any other refused field keeps the sheet open. */
     fun saveNumbers() {
         val ask = dialogs.value.numberAsk ?: return
-        val checked = ask.fields.map { it to normalisedNumber(it.typed) }
+        val checked = ask.fields.map { it to Number.normalised(it.typed) }
         if (checked.any { (field, number) -> field.typed.isNotBlank() && number == null }) {
             val fields =
                 checked.map { (field, number) ->

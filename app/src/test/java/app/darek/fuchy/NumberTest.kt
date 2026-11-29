@@ -48,6 +48,8 @@ class NumberTest {
         vararg numbers: Pair<String, String>,
     ) = fucha to FuchaState(on = true, numbers = mapOf(*numbers))
 
+    private fun normalisedNumber(typed: String) = Number.normalised(typed)?.digits
+
     @Test
     fun spaces_dashes_and_brackets_go_and_one_leading_plus_stays() {
         assertEquals("+48123456789", normalisedNumber(" +48 (12) 345-67-89 "))
@@ -122,14 +124,14 @@ class NumberTest {
     }
 
     @Test
-    fun saving_a_number_on_a_fresh_install_leaves_darek_s_own_fucha_on() =
+    fun saving_a_number_on_a_fresh_install_leaves_darek_s_own_fucha_on_and_stores_only_its_digits() =
         runBlocking {
             val preferences =
                 AppPreferences(PreferenceDataStoreFactory.create(scope = scope) { folder.newFile("p.preferences_pb") })
             val fuchy = Fuchy(folder.newFolder("fuchy"), ownFucha, preferences)
             fuchy.load()
 
-            fuchy.setNumber(gate, "600700800")
+            fuchy.setNumber(gate, Number.normalised(" 600 700-800 "))
             assertTrue(
                 fuchy.installed
                     .first()
