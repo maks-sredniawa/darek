@@ -53,7 +53,7 @@ The line that appears under the name in search results, and the most-read text i
 Say "Darek, otwórz bramę" and he calls your gate opener. In Polish, on-device.
 ```
 
-### Full description — 3735/4000
+### Full description — 3525/4000
 
 **No health or safety claims**, here or on any page the listing links to — Play's enforcement reads a
 linked page as part of the listing. Say what the app cannot do instead.
@@ -69,17 +69,12 @@ renders no markup. The block below is what `play-metadata.py` uploads, so the ou
 5. `PERMISSIONS` — one line each, in the user's words.
 6. A last line pointing at the source: `github.com/maks-sredniawa/darek`.
 
-The second paragraph says what the current test build can do. Each test build rewrites it, and the
-release that ships the call (phase 3) deletes it, in both languages.
-
 ```
 Darek is a Polish voice assistant for your gate. Say "Darek, otwórz bramę" and he answers out loud and calls your gate's GSM opener, so you do not have to reach for your phone. Recognition, speech and the call all happen on your phone, and nothing he hears ever leaves it.
 
-This test build answers "Darek, powiedz coś" and, with the Pogoda gig from the gig page, "Darek, jaka pogoda?", with the screen off and the app closed too. Setting up the gate and the call arrive in the next test builds.
-
 HOW IT WORKS
 
-Darek knows a few fixed Commands: for a gate, a garage and a wicket. Give each one the phone number of its opener's SIM, and switch on the ones you use.
+Darek's own gig opens your gate once you type the phone number of your gate opener's SIM. A garage or a wicket is a gig from the gig page, with a number of its own.
 
 You start Listening yourself, in the app, from its notification or from a Quick Settings tile. It never starts on its own, not even after the phone restarts, and while it is on, a notification says that Darek is listening.
 
@@ -132,16 +127,14 @@ Darek
 Powiedz „Darek, otwórz bramę”, a on odpowie i zadzwoni do bramy. Po polsku.
 ```
 
-### Full description — 3905/4000
+### Full description — 3665/4000
 
 ```
 Darek to głosowy asystent do twojej bramy. Powiedz „Darek, otwórz bramę”, a on odpowie na głos i zadzwoni do sterownika GSM bramy, więc nie musisz sięgać po telefon. Rozpoznawanie mowy, odpowiedź i połączenie odbywają się w telefonie, a nic, co Darek usłyszy, nie opuszcza telefonu.
 
-Ta wersja testowa odpowiada na „Darek, powiedz coś”, a z fuchą Pogoda ze strony z fuchami także na „Darek, jaka pogoda?”, również przy wyłączonym ekranie i zamkniętej aplikacji. Ustawienie bramy i dzwonienie pojawią się w kolejnych wersjach testowych.
-
 JAK TO DZIAŁA
 
-Darek zna kilka stałych komend: do bramy, garażu i furtki. Każdej przypisz numer karty SIM w jej sterowniku i włącz te, których używasz.
+Własna fucha Darka otwiera bramę, gdy wpiszesz numer karty SIM w sterowniku bramy. Garaż albo furtka to fucha ze strony z fuchami, z własnym numerem.
 
 Słuchanie włączasz w aplikacji, w jej powiadomieniu albo kafelkiem w szybkich ustawieniach. Nigdy nie włącza się samo, nawet po ponownym uruchomieniu telefonu, a gdy jest włączone, powiadomienie mówi, że Darek słucha.
 

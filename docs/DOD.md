@@ -188,6 +188,10 @@ Console matches. A new permission, foreground service or data type is a Console 
       `aab-permissions.py`'s EXPECTED). Tick when the Console's Data safety is read back unchanged
       with that bundle (still no phone numbers collected or shared, `play-app-content.md` points 3
       and 4); nothing in Play's SMS and Call Log group is declared.
+- [ ] **The 0.16.0 full description reaches the Console by hand**: no production workflow has run
+      yet, so once 0.16.0 is on internal, send both locales' rewritten full description
+      (`store-listing.md`: no test-build paragraph, the gate as Darek's own fucha) as
+      `play-metadata.py` renders it.
 
 ## Phase F — the weather fucha from the fuchy page
 
