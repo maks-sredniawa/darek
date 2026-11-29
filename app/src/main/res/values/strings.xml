@@ -190,7 +190,7 @@
     <string name="fuchy_off_never">Off: Gig permissions never allow %1$s</string>
     <string name="fuchy_city">City</string>
     <!-- The Number per Command that calls (phase-3.md section 2). %1$s is the Command's Polish phrase. -->
-    <string name="number_for">Number for “%1$s”</string>
+    <string name="number_for">Phone number for “%1$s”</string>
     <string name="number_label">Phone number</string>
     <string name="number_helper">The number of your gate opener\'s SIM. Darek calls it when you say the command.</string>
     <string name="number_helper_daria">The number of your gate opener\'s SIM. Daria calls it when you say the command.</string>
