@@ -28,7 +28,7 @@ import java.security.PublicKey
 
 /**
  * [on] is what the user switched; [isOn] decides whether it counts. [granted] holds the per-fucha
- * grants; [numbers] each Command that calls by its ID, normalised (`normalisedNumber`).
+ * grants; [numbers] each Command that calls by its ID, normalised (`Number.normalised`).
  */
 @Serializable
 data class FuchaState(
@@ -156,13 +156,13 @@ class Fuchy(
         city: City,
     ) = edit(id) { it.copy(city = city) }
 
-    /** A blank or null [number] clears it, which switches that Command off. */
+    /** A null [number] clears it, which switches that Command off. */
     suspend fun setNumber(
         command: Command,
-        number: String?,
+        number: Number?,
     ) = edit(command.fucha) { state ->
         val numbers = state.numbers - command.id
-        state.copy(numbers = number?.takeIf { it.isNotBlank() }?.let { numbers + (command.id to it) } ?: numbers)
+        state.copy(numbers = number?.let { numbers + (command.id to it.digits) } ?: numbers)
     }
 
     suspend fun numberFor(command: Command): String? = preferences.fuchy.first().numberFor(command)
