@@ -234,6 +234,38 @@ object PolishPhonemes {
         return out.joinToString(" ").replace(RZ, "ʒ").replace(DZ, "dʑ")
     }
 
+    /**
+     * The characters of [text] that [phonemize] drops although a reader would expect them said, such as
+     * `%`, `@` or `é`, each once, in order. Spaces, sentence punctuation, the signs read beside a number,
+     * quotes, brackets and dashes are not among them: nobody expects those spoken.
+     */
+    fun unvoiced(text: String): List<String> =
+        Normalizer
+            .normalize(text, Normalizer.Form.NFC)
+            .codePoints()
+            .toArray()
+            .filterNot(::voicedOrSilent)
+            .map { String(Character.toChars(it)) }
+            .distinct()
+
+    private val readCharacter = Regex("[a-ząćęłńóśźż0-9,.?!;:+\\-−°]")
+    private val silentMarks = setOf("\"", "'", "…")
+    private val silentTypes =
+        setOf(
+            Character.DASH_PUNCTUATION,
+            Character.START_PUNCTUATION,
+            Character.END_PUNCTUATION,
+            Character.INITIAL_QUOTE_PUNCTUATION,
+            Character.FINAL_QUOTE_PUNCTUATION,
+        ).map { it.toInt() }
+
+    private fun voicedOrSilent(codepoint: Int): Boolean =
+        Character.isWhitespace(codepoint) ||
+            Character.isSpaceChar(codepoint) ||
+            Character.getType(codepoint) in silentTypes ||
+            String(Character.toChars(codepoint)) in silentMarks ||
+            readCharacter.matches(String(Character.toChars(Character.toLowerCase(codepoint))))
+
     /** Piper's input: `^`, then each codepoint's id followed by the pad, then `$`. Unknown codepoints are dropped. */
     fun ids(
         phonemes: String,

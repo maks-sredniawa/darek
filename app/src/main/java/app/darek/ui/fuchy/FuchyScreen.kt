@@ -43,11 +43,13 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalResources
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.disabled
 import androidx.compose.ui.semantics.error
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.liveRegion
@@ -58,14 +60,17 @@ import androidx.compose.ui.semantics.text
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import app.darek.R
 import app.darek.fuchy.Fucha
+import app.darek.fuchy.WrittenReply
 import app.darek.listen.Command
 import app.darek.listen.Persona
+import app.darek.speak.PolishPhonemes
 import app.darek.theme.Spacing
 import app.darek.ui.appViewModelExtras
 import app.darek.ui.common.CheckSwitch
@@ -135,6 +140,7 @@ fun FuchyScreen(
                     onPickCity = onPickCity,
                     onReport = report,
                     onSetNumber = viewModel::askNumber,
+                    replies = state.replyEditing(viewModel),
                 )
             }
             SectionHeader(stringResource(R.string.fuchy_installed))
@@ -154,6 +160,7 @@ fun FuchyScreen(
                     onPickCity = onPickCity,
                     onReport = report,
                     onSetNumber = viewModel::askNumber,
+                    replies = state.replyEditing(viewModel),
                 )
             }
             SectionHeader(stringResource(R.string.fuchy_add))
@@ -266,10 +273,12 @@ private fun FuchaRowView(
     onPickCity: (fuchaId: String, switchOn: Boolean) -> Unit,
     onReport: (Fucha) -> Unit,
     onSetNumber: (Calling) -> Unit,
+    replies: ReplyEditing,
 ) {
     val fucha = row.installed.fucha
     FuchaSwitchRow(row, onSwitch, onRemove)
     row.calling.forEach { CallingRow(it, onSetNumber) }
+    row.replying.forEach { ReplyEditor(it, replies) }
     row.installed.state?.city?.takeIf { fucha.needsCity }?.let { city ->
         LinkRow(
             title = stringResource(R.string.fuchy_city),
@@ -390,6 +399,81 @@ internal fun CallingRow(
     }
 }
 
+private class ReplyEditing(
+    val persona: Persona,
+    val typed: Map<Command, String>,
+    val playing: Command?,
+    val onType: (Replying, String) -> Unit,
+    val onPlay: (Replying) -> Unit,
+    val onRestore: (Replying) -> Unit,
+)
+
+private fun FuchyUiState.replyEditing(viewModel: FuchyViewModel) =
+    ReplyEditing(persona, typedReplies, playing, viewModel::typeReply, viewModel::playReply, viewModel::restoreReply)
+
+/** phase-3.md section 4: the Reply is saved as it is typed, so the editor has no *Save*. */
+@Composable
+private fun ReplyEditor(
+    replying: Replying,
+    editing: ReplyEditing,
+) {
+    val phrase = replying.command.phrase
+    val shown = replying.shown(editing.typed[replying.command], editing.persona)
+    val skipped = remember(shown) { PolishPhonemes.unvoiced(shown) }
+    val label = withPhrase(R.string.reply_label_named, phrase)
+    Column(
+        modifier = Modifier.fillMaxWidth().padding(start = Spacing.block, end = Spacing.base, top = Spacing.tight),
+        verticalArrangement = Arrangement.spacedBy(Spacing.hair),
+    ) {
+        Text(withPhrase(R.string.install_command, phrase), style = MaterialTheme.typography.bodyLarge)
+        Text(
+            stringResource(editing.persona.replyHintRes()),
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+        OutlinedTextField(
+            value = shown,
+            onValueChange = { editing.onType(replying, it) },
+            label = {
+                Text(stringResource(R.string.reply_label), modifier = Modifier.clearAndSetSemantics { text = label })
+            },
+            supportingText = {
+                Column {
+                    Text(pluralStringResource(R.plurals.reply_limit, WrittenReply.MAX, WrittenReply.MAX))
+                    if (skipped.isNotEmpty()) {
+                        Text(
+                            stringResource(editing.persona.replySkipsRes(), skipped.joinToString(" ")),
+                            modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
+                        )
+                    }
+                }
+            },
+            keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences),
+            modifier = Modifier.fillMaxWidth(),
+        )
+        Row(modifier = Modifier.align(Alignment.End), horizontalArrangement = Arrangement.spacedBy(Spacing.tight)) {
+            val restore = { editing.onRestore(replying) }
+            val restorable = shown != replying.own(editing.persona)
+            TextButton(
+                onClick = restore,
+                enabled = restorable,
+                modifier = Modifier.named(withPhrase(R.string.reply_restore_named, phrase), restore, restorable),
+            ) {
+                Text(stringResource(R.string.reply_restore))
+            }
+            val play = { editing.onPlay(replying) }
+            val playable = editing.playing == null && shown.isNotBlank()
+            TextButton(
+                onClick = play,
+                enabled = playable,
+                modifier = Modifier.named(withPhrase(R.string.reply_play_named, phrase), play, playable),
+            ) {
+                Text(stringResource(R.string.reply_play))
+            }
+        }
+    }
+}
+
 /** *Save* stays enabled: a refused Number shows its error only once it is tapped (phase-3.md section 2). */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -457,13 +541,15 @@ private fun NumberFieldView(
 private fun Modifier.named(
     name: AnnotatedString,
     onClick: () -> Unit,
+    enabled: Boolean = true,
 ): Modifier =
     clearAndSetSemantics {
         text = name
         role = Role.Button
+        if (!enabled) disabled()
         onClick {
-            onClick()
-            true
+            if (enabled) onClick()
+            enabled
         }
     }
 
@@ -475,4 +561,16 @@ private fun Persona.numberHelperRes(): Int =
     when (this) {
         Persona.DAREK -> R.string.number_helper
         Persona.DARIA -> R.string.number_helper_daria
+    }
+
+private fun Persona.replyHintRes(): Int =
+    when (this) {
+        Persona.DAREK -> R.string.reply_hint
+        Persona.DARIA -> R.string.reply_hint_daria
+    }
+
+private fun Persona.replySkipsRes(): Int =
+    when (this) {
+        Persona.DAREK -> R.string.reply_skips
+        Persona.DARIA -> R.string.reply_skips_daria
     }

@@ -188,6 +188,22 @@
     <string name="call_denied">Darek nie może dzwonić: zezwól Darkowi na połączenia.</string>
     <string name="call_denied_daria">Daria nie może dzwonić: zezwól Darkowi na połączenia.</string>
     <string name="call_allow">Zezwól</string>
+    <string name="reply_label">Odpowiedź</string>
+    <string name="reply_label_named">Odpowiedź na „%1$s”</string>
+    <string name="reply_hint">Co Darek mówi, gdy ta komenda zadziała</string>
+    <string name="reply_hint_daria">Co Daria mówi, gdy ta komenda zadziała</string>
+    <plurals name="reply_limit">
+        <item quantity="one">Do %d znaku.</item>
+        <item quantity="few">Do %d znaków.</item>
+        <item quantity="many">Do %d znaków.</item>
+        <item quantity="other">Do %d znaku.</item>
+    </plurals>
+    <string name="reply_skips">Darek pominie: %1$s</string>
+    <string name="reply_skips_daria">Daria pominie: %1$s</string>
+    <string name="reply_play">Odtwórz</string>
+    <string name="reply_play_named">Odtwórz odpowiedź na „%1$s”</string>
+    <string name="reply_restore">Przywróć</string>
+    <string name="reply_restore_named">Przywróć odpowiedź na „%1$s”</string>
     <string name="grant_title">Pozwolić fusze %1$s na: %2$s?</string>
     <string name="grant_addresses">Łączy się tylko z:</string>
     <string name="grant_sends">Wysyła: %1$s.</string>

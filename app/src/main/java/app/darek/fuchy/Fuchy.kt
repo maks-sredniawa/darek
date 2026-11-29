@@ -28,7 +28,8 @@ import java.security.PublicKey
 
 /**
  * [on] is what the user switched; [isOn] decides whether it counts. [granted] holds the per-fucha
- * grants; [numbers] each Command that calls by its ID, normalised (`Number.normalised`).
+ * grants; [numbers] each Command that calls by its ID, normalised (`Number.normalised`); [replies] the
+ * Replies the user wrote, by Command ID (`WrittenReply`).
  */
 @Serializable
 data class FuchaState(
@@ -36,6 +37,7 @@ data class FuchaState(
     val granted: Set<Permission> = emptySet(),
     val city: City? = null,
     val numbers: Map<String, String> = emptyMap(),
+    val replies: Map<String, String> = emptyMap(),
 )
 
 /** [off] was switched off because it can never be on beside [by], which was switched on. */
@@ -167,6 +169,17 @@ class Fuchy(
 
     suspend fun numberFor(command: Command): String? = preferences.fuchy.first().numberFor(command)
 
+    /** A null [reply] restores the fucha's own. */
+    suspend fun setReply(
+        command: Command,
+        reply: WrittenReply?,
+    ) = edit(command.fucha) { state ->
+        val replies = state.replies - command.id
+        state.copy(replies = reply?.let { replies + (command.id to it.text) } ?: replies)
+    }
+
+    suspend fun replyFor(command: Command): String? = preferences.fuchy.first().replyFor(command)
+
     private suspend fun edit(
         id: String,
         change: (FuchaState) -> FuchaState,
@@ -199,7 +212,8 @@ fun missingState(bundled: Boolean) = FuchaState(on = bundled)
 
 /**
  * A fresh install starts from nothing (ADR-0015); an update keeps the city, the grants for permissions
- * it still declares and the Numbers of Commands that still call, by ID.
+ * it still declares, and the Numbers of Commands that still call and the Replies of those that still
+ * speak one, by ID.
  */
 fun stateAfter(
     plan: InstallPlan,
@@ -211,10 +225,15 @@ fun stateAfter(
             .filter { it.calls }
             .map { it.id }
             .toSet()
+    val speaking =
+        plan.candidate.rewritable
+            .map { it.id }
+            .toSet()
     return old.copy(
         on = plan.startsOn,
         granted = old.granted intersect plan.candidate.permissions.toSet(),
         numbers = old.numbers.filterKeys { it in calling },
+        replies = old.replies.filterKeys { it in speaking },
     )
 }
 

@@ -36,6 +36,8 @@ import kotlinx.coroutines.flow.merge
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import org.vosk.Model
 import java.util.concurrent.ConcurrentHashMap
@@ -58,6 +60,8 @@ class Listening(
     private val built: suspend (Command) -> Line,
     /** Read when the cancel window ends, so a Number cleared meanwhile is not dialled. */
     private val numberFor: suspend (Command) -> String?,
+    /** The Reply the user wrote, read when the Command fires, so an edit needs no restart. */
+    private val replyFor: suspend (Command) -> String?,
     /** Whether Darek's own screen is in the foreground, which ADR-0011's unheard-Reply rule reads. */
     private val onScreen: () -> Boolean,
 ) {
@@ -80,6 +84,10 @@ class Listening(
     val state: StateFlow<State> = mutableState.asStateFlow()
 
     @Volatile private var voice: Pair<Persona, Voice>? = null
+
+    private val voiceLoading = Mutex()
+
+    private val airtime = Airtime()
 
     private val rendered = ConcurrentHashMap<Pair<Persona, String>, ShortArray>()
 
@@ -151,9 +159,10 @@ class Listening(
         try {
             coroutineScope {
                 val loaded = models.get()
+                val replies = enabled.mapNotNull { command -> replyFor(command)?.let(::Line) ?: command.reply }
                 withContext(Dispatchers.Default) {
-                    prepareVoice(persona)
-                    renderAhead(persona, enabled.mapNotNull { it.reply })
+                    voiceLoading.withLock { prepareVoice(persona) }
+                    renderAhead(persona, replies)
                 }
                 withContext(Dispatchers.Default) { renderAhead(persona, listOf(NAME_HEARD)) }
                 // An answer that cannot load or play costs the hint, never Listening.
@@ -173,39 +182,45 @@ class Listening(
                 mutableState.update { it.copy(phase = Phase.ON) }
                 while (true) {
                     pauseWhileInCall()
-                    val nameHeard = NameHeard(persona.word)
-                    val answer =
-                        try {
-                            merge(
-                                Recogniser(loaded)
-                                    .heard(
-                                        grammar,
-                                        holdAfter = persona.word,
-                                        onRecording = ::recordingStarted,
-                                        onHears = ::hears,
-                                    ).onEach { heard ->
-                                        val hearing = heard is Heard.Partial && persona.word in heard.tokens
-                                        mutableState.update { it.copy(hearingName = hearing) }
-                                        if (nameHeard.isFirst(heard)) answerName(nameAnswer)
-                                    }.filterIsInstance<Heard.Final>()
-                                    .mapNotNull { answerTo(it.tokens, enabled, persona) },
-                                callStarted(),
-                            ).first()
-                        } catch (e: MicrophoneUnavailable) {
-                            Log.e(TAG, "microphone unavailable, trying again", e)
-                            hears(false)
-                            delay(MICROPHONE_RETRY_MS)
-                            null
+                    airtime.listen {
+                        val nameHeard = NameHeard(persona.word)
+                        val answer =
+                            try {
+                                merge(
+                                    Recogniser(loaded)
+                                        .heard(
+                                            grammar,
+                                            holdAfter = persona.word,
+                                            onRecording = ::recordingStarted,
+                                            onHears = ::hears,
+                                        ).onEach { heard ->
+                                            val hearing = heard is Heard.Partial && persona.word in heard.tokens
+                                            mutableState.update { it.copy(hearingName = hearing) }
+                                            if (nameHeard.isFirst(heard)) answerName(nameAnswer)
+                                        }.filterIsInstance<Heard.Final>()
+                                        .mapNotNull { answerTo(it.tokens, enabled, persona) },
+                                    callStarted(),
+                                    playStarted(),
+                                ).first()
+                            } catch (e: MicrophoneUnavailable) {
+                                Log.e(TAG, "microphone unavailable, trying again", e)
+                                hears(false)
+                                delay(MICROPHONE_RETRY_MS)
+                                null
+                            }
+                        if (answer == null) return@listen
+                        Log.i(TAG, "reaction=${answer.label}")
+                        mutableState.update { it.copy(hearingName = false, refused = null) }
+                        val text = answer.text ?: built(checkNotNull(answer.command)).by(persona)
+                        if (answer.command?.action?.speaksReply == true) {
+                            withContext(Dispatchers.Default) { renderAhead(persona, listOf(Line(text))) }
                         }
-                    if (answer == null) continue
-                    Log.i(TAG, "reaction=${answer.label}")
-                    mutableState.update { it.copy(hearingName = false, refused = null) }
-                    val text = answer.text ?: built(checkNotNull(answer.command)).by(persona)
-                    mutableState.update { it.copy(lastReply = text) }
-                    if (answer.calls) {
-                        callPlaced(loaded, grammar, persona, checkNotNull(answer.command), text)
-                    } else {
-                        Log.i(VOICE_TAG, "reply reaction=${answer.label} end=${speak(persona, text)}")
+                        mutableState.update { it.copy(lastReply = text) }
+                        if (answer.calls) {
+                            callPlaced(loaded, grammar, persona, checkNotNull(answer.command), text)
+                        } else {
+                            Log.i(VOICE_TAG, "reply reaction=${answer.label} end=${speak(persona, text)}")
+                        }
                     }
                 }
             }
@@ -240,6 +255,12 @@ class Listening(
             emit(null)
         }
 
+    private fun playStarted(): Flow<Answer?> =
+        flow {
+            airtime.playWanted()
+            emit(null)
+        }
+
     private fun hears(hears: Boolean) {
         Log.i(TAG, "microphone hears=$hears")
         mutableState.update { it.copy(hearing = if (hears) Hearing.HEARS else Hearing.CANNOT_HEAR) }
@@ -261,7 +282,7 @@ class Listening(
         Log.i(TAG, "name heard answer=$outcome")
     }
 
-    private fun answerTo(
+    private suspend fun answerTo(
         tokens: List<String>,
         enabled: Set<Command>,
         persona: Persona,
@@ -269,7 +290,7 @@ class Listening(
         val reaction = reactionTo(tokens, enabled, persona)
         if (reaction is Reaction.Fires) {
             val command = reaction.command
-            return Answer(command.label, command.reply?.by(persona), command)
+            return Answer(command.label, replyFor(command) ?: command.reply?.by(persona), command)
         }
         ListeningExtras.reply(appContext, tokens, persona)?.let { return Answer("EXTRA", it) }
         return when (reaction) {
@@ -376,6 +397,18 @@ class Listening(
         val text = line.by(persona)
         mutableState.update { it.copy(lastReply = text) }
         Log.i(VOICE_TAG, "reply end=${speak(persona, text)}")
+    }
+
+    /**
+     * *Play* in the Reply editor: [persona]'s voice, loaded here when Listening has not loaded it yet,
+     * and never while Listening records ([Airtime]).
+     */
+    suspend fun play(
+        persona: Persona,
+        text: String,
+    ): PlaybackEnd {
+        withContext(Dispatchers.Default) { voiceLoading.withLock { prepareVoice(persona) } }
+        return airtime.play { speak(persona, text) }
     }
 
     private suspend fun speak(
