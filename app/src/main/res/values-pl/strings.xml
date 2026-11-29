@@ -240,6 +240,7 @@
     <string name="grants_all_body">Także fuchom, których MaksForge nie zatwierdził: każdy może taką zrobić i ci ją przesłać. Dostałyby to bez pytania.</string>
     <string name="grants_all_confirm">Pozwalaj każdej fusze</string>
     <string name="grants_all_confirm_wait">Pozwalaj każdej fusze (%1$d)</string>
+    <string name="grants_call_own">Nie dotyczy to wbudowanej komendy „%1$s”: żeby ją wyłączyć, usuń jej numer w Twoich fuchach.</string>
     <string name="refusal_undeclared_value">Komenda „%1$s” wysyła wartość, której fucha nie deklaruje: %2$s.</string>
     <!-- shared:support begin. Synced into every app by android-starter's scripts/sync-support.py:
          change it there, never in an app. -->

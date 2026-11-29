@@ -37,6 +37,8 @@ data class TookBack(
 data class GrantsUiState(
     val loaded: Boolean = false,
     val permissions: List<PermissionGrants> = emptyList(),
+    /** Darek's own Commands that call: grants never cover them, clearing the Number does (phase-3.md section 3). */
+    val ownCallPhrases: List<String> = emptyList(),
     /** *Allow for every fucha* waits behind the ten-second dialog, since it covers unapproved ones too. */
     val confirmingAll: Permission? = null,
     /** Shown only once its row is gone, so focus never lands on the row being removed. */
@@ -72,6 +74,12 @@ class GrantsViewModel(
             GrantsUiState(
                 loaded = true,
                 permissions = permissions,
+                ownCallPhrases =
+                    installed
+                        .filter { it.fucha.bundled }
+                        .flatMap { it.fucha.commands }
+                        .filter { it.calls }
+                        .map { it.phrase },
                 confirmingAll = confirming,
                 tookBack =
                     tookBack?.takeIf { took ->

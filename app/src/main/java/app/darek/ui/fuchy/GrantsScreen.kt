@@ -35,6 +35,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import app.darek.R
 import app.darek.fuchy.GrantDefault
+import app.darek.fuchy.Permission
 import app.darek.theme.Spacing
 import app.darek.ui.appViewModelExtras
 import app.darek.ui.common.DetailScaffold
@@ -67,6 +68,21 @@ fun GrantsScreen(
             )
             state.permissions.forEach { grants ->
                 SectionHeader(stringResource(grants.permission.labelRes()))
+                if (grants.permission == Permission.CALL) {
+                    state.ownCallPhrases.forEach { phrase ->
+                        Text(
+                            withPhrase(R.string.grants_call_own, phrase),
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            modifier =
+                                Modifier.padding(
+                                    start = Spacing.base,
+                                    end = Spacing.base,
+                                    bottom = Spacing.tight,
+                                ),
+                        )
+                    }
+                }
                 Column(Modifier.selectableGroup()) {
                     GrantDefault.entries.forEach { default ->
                         DefaultRow(

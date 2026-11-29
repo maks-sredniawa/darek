@@ -237,7 +237,9 @@ Copy (English, translated per `translator-brief.md`):
 and its exceptions, so a grant of `call` is taken back there like any other and the grant dialog's
 *„You can take this back in Settings"* holds for it; taken back, the fucha is off and keeps its
 Numbers. `update_fuchy` stays Darek's own. An update that newly declares `call` waits for the user on
-the page, as any update that asks for more.
+the page, as any update that asks for more. Grants govern the fuchy the user installs, so *Never
+allow* does not stop Darek's own *otwórz bramę*: the calling section says so, and that one is
+switched off by clearing its Number (section 2).
 
 ## 4. Your own Reply (D)
 

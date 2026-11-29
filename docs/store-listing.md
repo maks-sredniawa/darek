@@ -465,14 +465,14 @@ Ekran główny pyta teraz „Co ma robić Darek?”, dopóki Darek nie ma nic do
 
 ### 0.18.0 — Gigs that call
 
-**English** — 333/500:
+**English** — 345/500:
 
 ```
-Gigs from the gig page can now call a number too: a garage or a wicket is a gig of its own, and you type its number yourself when you switch it on, as you do for the gate. Before you install one, it shows that it calls only a number you type in. Gig permissions in Settings now list calling too, so you can take it back from any gig.
+Gigs from the gig page can now call a number too: a garage or a wicket is a gig of its own, and you type its number yourself when you switch it on, as you do for the gate. Before you install one, it shows that it calls only a number you type in. Gig permissions in Settings now list calling too, so you can take it back from a gig you installed.
 ```
 
-**Polish** — 322/500:
+**Polish** — 330/500:
 
 ```
-Fuchy ze strony z fuchami mogą teraz też dzwonić: garaż albo furtka to osobna fucha, a jej numer wpisujesz przy włączaniu, tak jak dla bramy. Przed instalacją fucha pokazuje, że dzwoni tylko pod numer wpisany przez ciebie. Uprawnienia fuch w Ustawieniach obejmują teraz też dzwonienie, więc cofniesz tę zgodę każdej fusze.
+Fuchy ze strony z fuchami mogą teraz też dzwonić: garaż albo furtka to osobna fucha, a jej numer wpisujesz przy włączaniu, tak jak dla bramy. Przed instalacją fucha pokazuje, że dzwoni tylko pod numer wpisany przez ciebie. Uprawnienia fuch w Ustawieniach obejmują teraz też dzwonienie, więc cofniesz tę zgodę zainstalowanej fusze.
 ```
