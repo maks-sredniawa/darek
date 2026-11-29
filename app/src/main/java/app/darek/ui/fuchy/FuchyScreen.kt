@@ -354,7 +354,6 @@ private fun offText(because: OffBecause): String =
         is OffBecause.Never -> stringResource(R.string.fuchy_off_never, stringResource(because.permission.labelRes()))
     }
 
-/** A Command that calls, its Number or *No number*, and the button that sets it; each control names the Command. */
 @Composable
 private fun CallingRow(
     calling: Calling,

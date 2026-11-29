@@ -99,7 +99,6 @@ EXPECTED = {
     "android.permission.POST_NOTIFICATIONS": "Listening's notification (ADR-0010)",
     "android.permission.RECEIVE_BOOT_COMPLETED": "the notification after a reboot that offers Słuchaj (ADR-0010)",
     "android.permission.INTERNET": "the fuchy page on maksforge.com and the addresses a fucha declares (ADR-0008)",
-    # The Gate call (ADR-0011): asked when the first Number is saved (phase-3.md section 2).
     "android.permission.CALL_PHONE": "the Gate call to the Number the user typed (ADR-0011)",
 }
 
