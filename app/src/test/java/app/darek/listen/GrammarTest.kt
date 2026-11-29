@@ -1,5 +1,6 @@
 package app.darek.listen
 
+import app.darek.fuchy.gateNumbered
 import app.darek.fuchy.ownCommand
 import app.darek.fuchy.ownFucha
 import kotlinx.serialization.json.Json
@@ -45,14 +46,14 @@ class GrammarTest {
 
     @Test
     fun without_a_number_the_gate_is_not_enabled_and_not_in_the_grammar() {
-        val enabled = enabledCommands(listOf(ownFucha), number = null)
+        val enabled = enabledCommands(listOf(ownFucha), gateNumbered(null))
         assertEquals(sayOnly, enabled)
         assertFalse(phrases(Grammar.json(enabled, decoys, Persona.DAREK)).any { "bramę" in it })
     }
 
     @Test
     fun with_a_number_the_gate_is_enabled_and_in_the_grammar() {
-        val enabled = enabledCommands(listOf(ownFucha), number = "123456789")
+        val enabled = enabledCommands(listOf(ownFucha), gateNumbered("123456789"))
         assertEquals(all.toSet(), enabled)
         assertTrue("darek otwórz bramę" in phrases(Grammar.json(enabled, decoys, Persona.DAREK)))
     }

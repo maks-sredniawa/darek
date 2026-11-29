@@ -99,6 +99,8 @@ EXPECTED = {
     "android.permission.POST_NOTIFICATIONS": "Listening's notification (ADR-0010)",
     "android.permission.RECEIVE_BOOT_COMPLETED": "the notification after a reboot that offers Słuchaj (ADR-0010)",
     "android.permission.INTERNET": "the fuchy page on maksforge.com and the addresses a fucha declares (ADR-0008)",
+    # The Gate call (ADR-0011): asked when the first Number is saved (phase-3.md section 2).
+    "android.permission.CALL_PHONE": "the Gate call to the Number the user typed (ADR-0011)",
 }
 
 # Permissions that must never appear. Absence is what the Data safety answers
@@ -116,8 +118,8 @@ FORBIDDEN = {
 }
 
 # Every <uses-feature> the artifact is allowed to carry, with the required= value
-# each is allowed to carry it at. Empty on purpose: the template declares none, and
-# nothing it depends on merges one — asserted here rather than assumed.
+# each is allowed to carry it at. Darek declares one, and nothing it depends on
+# merges one — asserted here rather than assumed.
 #
 # A feature at required="true" is a *distribution* rule — Play hides the app from
 # every device without it — which is why an unlisted one fails here rather than
@@ -125,7 +127,11 @@ FORBIDDEN = {
 # the feature is worth the devices it costs, write that into play-app-content.md,
 # and set it to False here (`android:required="false"`) unless it genuinely is
 # required.
-EXPECTED_FEATURES: dict[str, bool] = {}
+EXPECTED_FEATURES: dict[str, bool] = {
+    # CALL_PHONE implies it as required; declared optional so a phone without telephony
+    # still gets Darek, whose Commands that only reply need none (ADR-0011).
+    "android.hardware.telephony": False,
+}
 
 # Every android:screenOrientation the release artifact is allowed to carry, and the
 # value it is allowed to carry it at, keyed by fully-qualified class name. Empty:

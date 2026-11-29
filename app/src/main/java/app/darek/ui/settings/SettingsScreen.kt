@@ -1,5 +1,14 @@
 package app.darek.ui.settings
 
+import android.Manifest
+import android.content.Context
+import android.content.Intent
+import android.content.pm.PackageManager
+import android.net.Uri
+import android.provider.Settings
+import androidx.activity.compose.LocalActivity
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.padding
@@ -21,6 +30,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import androidx.core.content.ContextCompat
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -35,6 +45,8 @@ import app.darek.ui.common.LinkRow
 import app.darek.ui.common.LinkTarget
 import app.darek.ui.common.SectionHeader
 import app.darek.ui.common.SwitchRow
+import app.darek.ui.common.WarningBanner
+import app.darek.ui.common.startActivitySafely
 import app.darek.ui.support.AboutSection
 import app.darek.ui.support.LanguageReportRow
 import app.darek.work.hasAutostartSettings
@@ -63,6 +75,7 @@ fun SettingsScreen(
         modifier = modifier,
     ) { contentModifier ->
         Column(modifier = contentModifier.verticalScroll(rememberScrollState())) {
+            if (state.calls) CallBanner(state.persona)
             SectionHeader(stringResource(R.string.settings_persona))
             Row(modifier = Modifier.padding(horizontal = Spacing.base)) {
                 for (persona in Persona.entries) {
@@ -181,6 +194,54 @@ private fun BackgroundRows() {
         onClick = { context.openBatteryOptimisationSettings() },
     )
 }
+
+/**
+ * While a Command that calls is on and `CALL_PHONE` is missing, re-read on every resume. Once Android
+ * stops showing the dialog, *Allow* opens the app's settings instead (phase-3.md section 2).
+ */
+@Composable
+private fun CallBanner(persona: Persona) {
+    val context = LocalContext.current
+    val activity = LocalActivity.current
+    var missing by remember { mutableStateOf(!context.canCall()) }
+    LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { missing = !context.canCall() }
+    var rationaleBefore by remember { mutableStateOf(false) }
+    val ask =
+        rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
+            missing = !granted
+            val rationaleAfter =
+                activity?.let { it.shouldShowRequestPermissionRationale(Manifest.permission.CALL_PHONE) } == true
+            // No dialog was shown at all: Android already refuses for good.
+            if (!granted && !rationaleBefore && !rationaleAfter) context.openAppSettings()
+        }
+    if (!missing) return
+    WarningBanner(
+        title = stringResource(persona.callDeniedRes()),
+        body = null,
+        actionLabel = stringResource(R.string.call_allow),
+        onAct = {
+            rationaleBefore =
+                activity?.let { it.shouldShowRequestPermissionRationale(Manifest.permission.CALL_PHONE) } == true
+            ask.launch(Manifest.permission.CALL_PHONE)
+        },
+    )
+}
+
+private fun Context.canCall(): Boolean =
+    ContextCompat.checkSelfPermission(this, Manifest.permission.CALL_PHONE) == PackageManager.PERMISSION_GRANTED
+
+private fun Context.openAppSettings() {
+    startActivitySafely(
+        Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.fromParts("package", packageName, null)),
+    )
+}
+
+// Two resources per line: Polish declines the name and its verbs agree with it (ADR-0016).
+private fun Persona.callDeniedRes(): Int =
+    when (this) {
+        Persona.DAREK -> R.string.call_denied
+        Persona.DARIA -> R.string.call_denied_daria
+    }
 
 @Composable
 private fun LanguageRow() {

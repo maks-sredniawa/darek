@@ -2,6 +2,8 @@ package app.darek.listen
 
 import app.darek.fuchy.Action
 import app.darek.fuchy.Fucha
+import app.darek.fuchy.FuchaState
+import app.darek.fuchy.numberFor
 import java.util.Locale
 
 /**
@@ -31,10 +33,17 @@ data class Command(
     fun spoken(persona: Persona): String = "${persona.word.replaceFirstChar { it.uppercase() }}, $phrase"
 }
 
+/** A Command that calls is enabled only with its own Number (phase-3.md section 2). */
 fun enabledCommands(
     on: Collection<Fucha>,
-    number: String?,
-): Set<Command> = on.flatMap { it.commands }.filter { !it.calls || number != null }.toSet()
+    states: Map<String, FuchaState>,
+): Set<Command> = on.flatMap { it.commands }.filter { !it.calls || states.numberFor(it) != null }.toSet()
+
+/** What Listening is started with: the enabled Commands and every Decoy of the fuchy that are on. */
+data class ListenFor(
+    val enabled: Set<Command>,
+    val decoys: List<String>,
+)
 
 /** Every Decoy of the fuchy that are on, whether or not their Commands are enabled. */
 fun commandDecoys(on: Collection<Fucha>): List<String> = on.flatMap { it.decoys }.distinct()

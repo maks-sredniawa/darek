@@ -17,6 +17,13 @@
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
 
     <!--
+        The Gate call (ADR-0011), asked when the first Number is saved. Telephony is not required:
+        a phone without it still runs every Command that only replies.
+    -->
+    <uses-permission android:name="android.permission.CALL_PHONE" />
+    <uses-feature android:name="android.hardware.telephony" android:required="false" />
+
+    <!--
         Package visibility (API 30+) for the one OEM screen the app offers to open: Xiaomi's
         autostart manager, which on HyperOS decides whether background work runs at all. Without
         this declaration `resolveActivity` returns null on a phone where the activity exists, and

@@ -59,17 +59,25 @@ class OwnFuchaTest {
             assertEquals(
                 "$persona $number",
                 json,
-                Grammar.json(enabledCommands(on, number), commandDecoys(on), persona),
+                Grammar.json(enabledCommands(on, gateNumbered(number)), commandDecoys(on), persona),
             )
         }
     }
 
     @Test
     fun a_command_that_calls_is_enabled_only_with_a_number() {
-        assertEquals(listOf("say-something", "update-fuchy"), enabledCommands(listOf(ownFucha), null).map { it.id })
+        assertEquals(
+            listOf(
+                "say-something",
+                "update-fuchy",
+            ),
+            enabledCommands(listOf(ownFucha), gateNumbered(null)).map {
+                it.id
+            },
+        )
         assertEquals(
             listOf("say-something", "gate", "update-fuchy"),
-            enabledCommands(listOf(ownFucha), "123").map { it.id },
+            enabledCommands(listOf(ownFucha), gateNumbered("123")).map { it.id },
         )
     }
 

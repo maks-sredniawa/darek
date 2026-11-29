@@ -9,11 +9,14 @@ import androidx.lifecycle.viewmodel.viewModelFactory
 import app.darek.MainApplication
 import app.darek.data.AppPreferences
 import app.darek.data.ThemeMode
+import app.darek.listen.Command
 import app.darek.listen.Persona
 import app.darek.theme.applyThemeMode
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 
@@ -23,20 +26,27 @@ data class SettingsUiState(
     val persona: Persona = Persona.DAREK,
     val autoUpdate: Boolean = true,
     val showProfanity: Boolean = false,
+    /** A Command that calls is enabled, so a missing `CALL_PHONE` is worth a banner (phase-3.md section 2). */
+    val calls: Boolean = false,
 )
 
 class SettingsViewModel(
     private val preferences: AppPreferences,
+    enabled: Flow<Set<Command>>,
 ) : ViewModel() {
     val state: StateFlow<SettingsUiState> =
         combine(
-            preferences.themeMode,
-            preferences.materialYou,
-            preferences.persona,
-            preferences.autoUpdate,
-            preferences.showProfanity,
-            ::SettingsUiState,
-        ).stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), SettingsUiState())
+            combine(
+                preferences.themeMode,
+                preferences.materialYou,
+                preferences.persona,
+                preferences.autoUpdate,
+                preferences.showProfanity,
+                ::SettingsUiState,
+            ),
+            enabled.map { commands -> commands.any { it.calls } },
+        ) { state, calls -> state.copy(calls = calls) }
+            .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), SettingsUiState())
 
     /**
      * **Both halves, and in this order.**
@@ -86,7 +96,7 @@ class SettingsViewModel(
             viewModelFactory {
                 initializer {
                     val app = this[APPLICATION_KEY] as MainApplication
-                    SettingsViewModel(app.preferences)
+                    SettingsViewModel(app.preferences, app.container.fuchy.enabled)
                 }
             }
     }

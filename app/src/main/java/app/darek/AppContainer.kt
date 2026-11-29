@@ -6,6 +6,8 @@ import android.os.Build
 import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.preferencesDataStore
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.ProcessLifecycleOwner
 import app.darek.data.AppPreferences
 import app.darek.fuchy.Action
 import app.darek.fuchy.Fuchy
@@ -100,7 +102,20 @@ class AppContainer(
 
     /** Here so the voice stays loaded between one *Słuchaj* and the next. */
     val listening =
-        Listening(appContext, applicationScope, model, volume = { VoiceVolume.get(appContext) }, built = ::built)
+        Listening(
+            appContext,
+            applicationScope,
+            model,
+            volume = { VoiceVolume.get(appContext) },
+            built = ::built,
+            numberFor = fuchy::numberFor,
+            onScreen = {
+                ProcessLifecycleOwner
+                    .get()
+                    .lifecycle.currentState
+                    .isAtLeast(Lifecycle.State.STARTED)
+            },
+        )
 
     private suspend fun built(command: Command): Line =
         when (command.action) {
