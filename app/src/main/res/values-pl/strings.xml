@@ -170,7 +170,7 @@
     <string name="fuchy_off_not_granted">Wyłączona: brak zgody na: %1$s</string>
     <string name="fuchy_off_never">Wyłączona: Uprawnienia fuch nigdy nie pozwalają na: %1$s</string>
     <string name="fuchy_city">Miasto</string>
-    <string name="number_for">Numer dla „%1$s”</string>
+    <string name="number_for">Numer telefonu dla „%1$s”</string>
     <string name="number_label">Numer telefonu</string>
     <string name="number_helper">Numer karty SIM w sterowniku bramy. Darek dzwoni pod niego, gdy powiesz komendę.</string>
     <string name="number_helper_daria">Numer karty SIM w sterowniku bramy. Daria dzwoni pod niego, gdy powiesz komendę.</string>

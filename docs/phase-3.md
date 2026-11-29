@@ -204,8 +204,8 @@ silent dial ADR-0011's consent line rules out. A pure function decides it (Tests
 
 Copy (English, translated per `translator-brief.md`):
 
-- Sheet title: *„Number for {command}"*; field label *„Phone number"*, with *„Number for {command}"*
-  as its accessible label; helper *„The number of your gate opener's SIM. Darek calls it when you
+- Sheet title: *„Phone number for {command}"*; field label *„Phone number"*, with *„Phone number
+  for {command}"* as its accessible label, so the name starts with the visible label; helper *„The number of your gate opener's SIM. Darek calls it when you
   say the Command."*; error *„Type 3 to 15 digits, with + in front if you need it."*; buttons
   *„Save"*, *„Not now"*.
 - *Your gigs*: *„No number"*; *„Set the number"*, named *„Set the number for {command}"*.
