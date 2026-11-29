@@ -370,7 +370,7 @@ new call-log row ten seconds on. Two *anuluj* on the first boot came too late an
 its default mode the emulator queues the stream while the guest is not recording, so the lag
 grew with each fire (the reaction 1.0 s, 2.3 s, then 3.8 s after the clip) until *anuluj*
 landed after the window; a fresh boot starts with none. Seen on the way: the grant dialog for a
-fucha with no addresses shows *„Łączy się tylko z:"* with nothing after it.
+fucha with no addresses showed *„Łączy się tylko z:"* with nothing after it, fixed in 0.18.1.
 
 **R4, the lines.** `persona=DAREK`, then *Play*: `rec stop` 19:00:29.355, `player started`
 29.555, `stopped` 32.671; `vosk` free heard *gama otwartość siedem trzydzieści numer dwanaście*,
