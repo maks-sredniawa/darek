@@ -174,13 +174,13 @@ number*, opens a sheet with a Number field per Command that calls and has none. 
 and, if `CALL_PHONE` is not granted, asks for it there (rule 4's table already says so). Any fucha,
 approved or not, switches on without a Number: its Commands that call stay out of `enabledCommands`
 (as today), and *Your gigs* shows each with *„Brak numeru"* and a tap to set it, until one is typed.
-A refused Number (above) shows its error under the field, as the field's error state, which
-TalkBack announces: *„Type 3 to 15 digits, with + in front if you need it."* *Save* stays enabled,
-and tapping it shows the error. An empty field is not refused: *Save* clears that Command's Number,
-which switches it off, as clearing does from *Your gigs*. Denying `CALL_PHONE` keeps the Number: the dial then fails as
-ADR-0011 says, spoken (*„Nie udało się zadzwonić"*) and shown in the notification as well, so a
-refused dial is never voice-only, and Settings shows a `WarningBanner` while a Command that calls is
-on and the permission is missing.
+A refused Number (above) shows its error under the field, as the field's error state, which TalkBack
+announces: *„Type 3 to 15 digits, with + in front if you need it."* *Save* stays enabled, and
+tapping it shows the error. An empty field is not refused: *Save* clears that Command's Number,
+which switches it off, as clearing does from *Your gigs*. Denying `CALL_PHONE` keeps the Number: the
+dial then fails as ADR-0011 says, spoken (*„Nie udało się zadzwonić"*) and shown in the notification
+as well, so a refused dial is never voice-only, and Settings shows a `WarningBanner` while a Command
+that calls is on and the permission is missing.
 
 **Where it is changed.** *Your gigs* → the fucha → each Command that calls, with its Number and an
 edit button.
@@ -204,10 +204,10 @@ silent dial ADR-0011's consent line rules out. A pure function decides it (Tests
 
 Copy (English, translated per `translator-brief.md`):
 
-- Sheet title: *„Phone number for {command}"*; field label *„Phone number"*, with *„Phone number
-  for {command}"* as its accessible label, so the name starts with the visible label; helper *„The number of your gate opener's SIM. Darek calls it when you
-  say the Command."*; error *„Type 3 to 15 digits, with + in front if you need it."*; buttons
-  *„Save"*, *„Not now"*.
+- Sheet title: *„Phone number for {command}"*; field label *„Phone number"*, with *„Phone number for
+  {command}"* as its accessible label, so the name starts with the visible label; helper *„The
+  number of your gate opener's SIM. Darek calls it when you say the Command."*; error *„Type 3 to 15
+  digits, with + in front if you need it."*; buttons *„Save"*, *„Not now"*.
 - *Your gigs*: *„No number"*; *„Set the number"*, named *„Set the number for {command}"*.
 - Banner: *„Darek can't call: allow calls for Darek."* with *„Allow"*.
 - Notification on the unheard Reply: *„I didn't call: I couldn't say what I was doing."*
@@ -229,6 +229,8 @@ Copy (English, translated per `translator-brief.md`):
   with *„otwórz garaż"* and *„otwórz furtkę"*, each its own Reply and Decoys, passing that repo's
   vocabulary check and signed like *Pogoda*. It is what E's card shows a stranger next to *otwórz
   bramę*.
+- **The full description** gets back the sentence B left out, in both languages: *„A garage or a
+  wicket is a gig from the gig page, with a number of its own."* (`store-listing.md`).
 
 ## 4. Your own Reply (D)
 
