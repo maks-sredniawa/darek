@@ -14,8 +14,10 @@ import app.darek.fuchy.GrantDefault
 import app.darek.fuchy.Installed
 import app.darek.fuchy.Number
 import app.darek.fuchy.Permission
+import app.darek.fuchy.WrittenReply
 import app.darek.fuchy.defaultFor
 import app.darek.fuchy.missingGrants
+import app.darek.fuchy.rewritable
 import app.darek.fuchy.switchingOn
 import app.darek.listen.Command
 import app.darek.listen.Persona
@@ -58,6 +60,12 @@ data class Calling(
     val number: String?,
 )
 
+/** [written] is the user's Reply, or null for the fucha's own. */
+data class Replying(
+    val command: Command,
+    val written: String?,
+)
+
 data class FuchaRow(
     val installed: Installed,
     val offBecause: OffBecause?,
@@ -66,7 +74,18 @@ data class FuchaRow(
         installed.fucha.commands
             .filter { it.calls }
             .map { Calling(it, installed.state?.numbers?.get(it.id)) }
+
+    val replying: List<Replying> =
+        installed.fucha.rewritable.map { Replying(it, installed.state?.replies?.get(it.id)) }
 }
+
+/** What the Reply editor shows: the text being typed, else the user's Reply, else the fucha's own in [persona]'s gender. */
+fun Replying.shown(
+    typed: String?,
+    persona: Persona,
+): String = typed ?: written ?: own(persona)
+
+fun Replying.own(persona: Persona): String = command.reply?.by(persona).orEmpty()
 
 /** [refused] once *Save* found [typed] is not a Number; typing again clears it. */
 data class NumberField(
@@ -117,6 +136,9 @@ data class FuchyUiState(
     val grantAsk: GrantAsk? = null,
     val removing: Fucha? = null,
     val numberAsk: NumberAsk? = null,
+    /** The Reply editors' text while this screen is open, so the field never waits for the store. */
+    val typedReplies: Map<Command, String> = emptyMap(),
+    val playing: Command? = null,
 )
 
 sealed interface FuchyEvent {
@@ -144,13 +166,18 @@ sealed interface FuchyEvent {
 class FuchyViewModel(
     private val fuchy: Fuchy,
     persona: Flow<Persona>,
+    private val play: suspend (Persona, String) -> Unit,
 ) : ViewModel() {
     private val dialogs = MutableStateFlow(FuchyUiState())
     private val channel = Channel<FuchyEvent>(Channel.BUFFERED)
     val events: Flow<FuchyEvent> = channel.receiveAsFlow()
 
+    // One writer, so the store ends on the last keystroke whatever order the writes would finish in.
+    private val replyWrites = Channel<Pair<Command, WrittenReply?>>(Channel.UNLIMITED)
+
     init {
         viewModelScope.launch { fuchy.switchedOff.collect { channel.send(FuchyEvent.SwitchedOff(it.off, it.by)) } }
+        viewModelScope.launch { for ((command, reply) in replyWrites) fuchy.setReply(command, reply) }
     }
 
     val state: StateFlow<FuchyUiState> =
@@ -247,6 +274,35 @@ class FuchyViewModel(
         dialogs.value = dialogs.value.copy(numberAsk = null)
     }
 
+    /** Kept as it is typed; a blank field, or the fucha's own Reply typed back, restores the fucha's own. */
+    fun typeReply(
+        replying: Replying,
+        typed: String,
+    ) {
+        val capped = WrittenReply.capped(typed)
+        dialogs.value = dialogs.value.copy(typedReplies = dialogs.value.typedReplies + (replying.command to capped))
+        replyWrites.trySend(replying.command to WrittenReply.of(capped, replying.own(state.value.persona)))
+    }
+
+    fun restoreReply(replying: Replying) {
+        dialogs.value = dialogs.value.copy(typedReplies = dialogs.value.typedReplies - replying.command)
+        replyWrites.trySend(replying.command to null)
+    }
+
+    fun playReply(replying: Replying) {
+        if (dialogs.value.playing != null) return
+        val persona = state.value.persona
+        val text = replying.shown(dialogs.value.typedReplies[replying.command], persona)
+        dialogs.value = dialogs.value.copy(playing = replying.command)
+        viewModelScope.launch {
+            try {
+                play(persona, text)
+            } finally {
+                dialogs.value = dialogs.value.copy(playing = null)
+            }
+        }
+    }
+
     /** The clashes are settled: then the grant, before the city, then the city (phase-F.md section 5). */
     private suspend fun afterClashes(fucha: Fucha) {
         val state = fuchy.find(fucha.id)?.state
@@ -299,7 +355,9 @@ class FuchyViewModel(
             viewModelFactory {
                 initializer {
                     val app = this[APPLICATION_KEY] as MainApplication
-                    FuchyViewModel(app.container.fuchy, app.preferences.persona)
+                    FuchyViewModel(app.container.fuchy, app.preferences.persona) { persona, text ->
+                        app.container.listening.play(persona, text)
+                    }
                 }
             }
     }

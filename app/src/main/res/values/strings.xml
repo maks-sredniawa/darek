@@ -208,6 +208,21 @@
     <string name="call_denied">Darek can\'t call: allow calls for Darek.</string>
     <string name="call_denied_daria">Daria can\'t call: allow calls for Darek.</string>
     <string name="call_allow">Allow</string>
+    <!-- Your own Reply (phase-3.md section 4). %1$s in the named strings is the Command's Polish phrase; in reply_skips, the characters the voice leaves out, separated by spaces. -->
+    <string name="reply_label">Reply</string>
+    <string name="reply_label_named">Reply of “%1$s”</string>
+    <string name="reply_hint">What Darek says when this command fires</string>
+    <string name="reply_hint_daria">What Daria says when this command fires</string>
+    <plurals name="reply_limit">
+        <item quantity="one">Up to %d character.</item>
+        <item quantity="other">Up to %d characters.</item>
+    </plurals>
+    <string name="reply_skips">Darek will skip: %1$s</string>
+    <string name="reply_skips_daria">Daria will skip: %1$s</string>
+    <string name="reply_play">Play</string>
+    <string name="reply_play_named">Play the reply of “%1$s”</string>
+    <string name="reply_restore">Restore</string>
+    <string name="reply_restore_named">Restore the reply of “%1$s”</string>
     <string name="grant_title">Allow the gig %1$s to use: %2$s?</string>
     <string name="grant_addresses">It connects only to:</string>
     <string name="grant_sends">It sends: %1$s.</string>

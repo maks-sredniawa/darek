@@ -109,6 +109,7 @@ class AppContainer(
             volume = { VoiceVolume.get(appContext) },
             built = ::built,
             numberFor = fuchy::numberFor,
+            replyFor = fuchy::replyFor,
             onScreen = {
                 ProcessLifecycleOwner
                     .get()
