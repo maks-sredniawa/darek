@@ -211,9 +211,11 @@ fun FuchyScreen(
             title = { Text(stringResource(R.string.grant_title, ask.fucha.name, permissions)) },
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(Spacing.tight)) {
-                    Text(stringResource(R.string.grant_addresses))
-                    ask.fucha.addresses.forEach {
-                        Text(it, style = MaterialTheme.typography.bodySmall, fontFamily = FontFamily.Monospace)
+                    if (ask.fucha.addresses.isNotEmpty()) {
+                        Text(stringResource(R.string.grant_addresses))
+                        ask.fucha.addresses.forEach {
+                            Text(it, style = MaterialTheme.typography.bodySmall, fontFamily = FontFamily.Monospace)
+                        }
                     }
                     if (ask.fucha.sends.isNotEmpty()) {
                         Text(
