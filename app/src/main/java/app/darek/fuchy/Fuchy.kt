@@ -2,6 +2,10 @@ package app.darek.fuchy
 
 import android.util.Log
 import app.darek.data.AppPreferences
+import app.darek.listen.Command
+import app.darek.listen.ListenFor
+import app.darek.listen.commandDecoys
+import app.darek.listen.enabledCommands
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableSharedFlow
@@ -22,12 +26,16 @@ import java.io.FileOutputStream
 import java.io.IOException
 import java.security.PublicKey
 
-/** [on] is what the user switched; [isOn] decides whether it counts. [granted] holds the per-fucha grants. */
+/**
+ * [on] is what the user switched; [isOn] decides whether it counts. [granted] holds the per-fucha
+ * grants; [numbers] each Command that calls by its ID, normalised (`normalisedNumber`).
+ */
 @Serializable
 data class FuchaState(
     val on: Boolean,
     val granted: Set<Permission> = emptySet(),
     val city: City? = null,
+    val numbers: Map<String, String> = emptyMap(),
 )
 
 /** [off] was switched off because it can never be on beside [by], which was switched on. */
@@ -70,6 +78,10 @@ class Fuchy(
         }
 
     val on: Flow<List<Fucha>> = installed.map { all -> all.filter { it.on }.map { it.fucha } }.distinctUntilChanged()
+
+    val listenFor: Flow<ListenFor> = installed.map(::listenFor).distinctUntilChanged()
+
+    val enabled: Flow<Set<Command>> = listenFor.map { it.enabled }.distinctUntilChanged()
 
     suspend fun load() = writes.withLock { if (files.value == null) files.value = read() }
 
@@ -144,10 +156,21 @@ class Fuchy(
         city: City,
     ) = edit(id) { it.copy(city = city) }
 
+    /** A blank or null [number] clears it, which switches that Command off. */
+    suspend fun setNumber(
+        command: Command,
+        number: String?,
+    ) = edit(command.fucha) { state ->
+        val numbers = state.numbers - command.id
+        state.copy(numbers = number?.takeIf { it.isNotBlank() }?.let { numbers + (command.id to it) } ?: numbers)
+    }
+
+    suspend fun numberFor(command: Command): String? = preferences.fuchy.first().numberFor(command)
+
     private suspend fun edit(
         id: String,
         change: (FuchaState) -> FuchaState,
-    ) = preferences.editFuchy { states -> states + (id to change(states[id] ?: FuchaState(on = false))) }
+    ) = preferences.editFuchy { states -> states + (id to change(states[id] ?: missingState(id == own.id))) }
 
     private suspend fun read(): List<Fucha> =
         withContext(Dispatchers.IO) {
@@ -165,19 +188,38 @@ class Fuchy(
 
     private fun fileOf(id: String) = File(dir, "$id$SUFFIX")
 
-    /** A fresh install starts from nothing; an update keeps the city and only the grants for permissions it still declares. */
-    private fun stateAfter(
-        plan: InstallPlan,
-        old: FuchaState?,
-    ): FuchaState =
-        if (plan.fresh || old == null) {
-            FuchaState(plan.startsOn)
-        } else {
-            old.copy(on = plan.startsOn, granted = old.granted intersect plan.candidate.permissions.toSet())
-        }
-
     private companion object {
         const val TAG = "DarekFuchy"
         const val SUFFIX = ".darek"
     }
+}
+
+/** Created wherever a fucha has no state yet, so a Number saved on a fresh install leaves Darek's own on. */
+fun missingState(bundled: Boolean) = FuchaState(on = bundled)
+
+/**
+ * A fresh install starts from nothing (ADR-0015); an update keeps the city, the grants for permissions
+ * it still declares and the Numbers of Commands that still call, by ID.
+ */
+fun stateAfter(
+    plan: InstallPlan,
+    old: FuchaState?,
+): FuchaState {
+    if (plan.fresh || old == null) return FuchaState(plan.startsOn)
+    val calling =
+        plan.candidate.commands
+            .filter { it.calls }
+            .map { it.id }
+            .toSet()
+    return old.copy(
+        on = plan.startsOn,
+        granted = old.granted intersect plan.candidate.permissions.toSet(),
+        numbers = old.numbers.filterKeys { it in calling },
+    )
+}
+
+fun listenFor(all: List<Installed>): ListenFor {
+    val on = all.filter { it.on }.map { it.fucha }
+    val states = all.mapNotNull { installed -> installed.state?.let { installed.fucha.id to it } }.toMap()
+    return ListenFor(enabledCommands(on, states), commandDecoys(on))
 }

@@ -15,7 +15,9 @@ import app.darek.fuchy.Installed
 import app.darek.fuchy.Permission
 import app.darek.fuchy.defaultFor
 import app.darek.fuchy.missingGrants
+import app.darek.fuchy.normalisedNumber
 import app.darek.fuchy.switchingOn
+import app.darek.listen.Command
 import app.darek.listen.Persona
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.Flow
@@ -51,9 +53,32 @@ sealed interface OffBecause {
     ) : OffBecause
 }
 
+/** A Command that calls, with its own Number or none (phase-3.md section 2). */
+data class Calling(
+    val command: Command,
+    val number: String?,
+)
+
 data class FuchaRow(
     val installed: Installed,
     val offBecause: OffBecause?,
+) {
+    val calling: List<Calling> =
+        installed.fucha.commands
+            .filter { it.calls }
+            .map { Calling(it, installed.state?.numbers?.get(it.id)) }
+}
+
+/** [refused] once *Save* found [typed] is not a Number; typing again clears it. */
+data class NumberField(
+    val command: Command,
+    val typed: String,
+    val refused: Boolean = false,
+)
+
+/** The Number sheet: one field per Command that calls (phase-3.md section 2). */
+data class NumberAsk(
+    val fields: List<NumberField>,
 )
 
 /** A switch-on waiting for the user's grant (phase-F.md section 5). */
@@ -76,6 +101,7 @@ data class FuchyUiState(
     val override: Override? = null,
     val grantAsk: GrantAsk? = null,
     val removing: Fucha? = null,
+    val numberAsk: NumberAsk? = null,
 )
 
 sealed interface FuchyEvent {
@@ -95,6 +121,9 @@ sealed interface FuchyEvent {
     data class PickCity(
         val fucha: Fucha,
     ) : FuchyEvent
+
+    /** A Number was saved, so `CALL_PHONE` is asked for if it is missing. */
+    data object AskToCall : FuchyEvent
 }
 
 class FuchyViewModel(
@@ -174,6 +203,48 @@ class FuchyViewModel(
         viewModelScope.launch { fuchy.remove(fucha.id) }
     }
 
+    /** *Set the number*, or the edit button beside one already set. */
+    fun askNumber(calling: Calling) {
+        dialogs.value =
+            dialogs.value.copy(numberAsk = NumberAsk(listOf(NumberField(calling.command, calling.number.orEmpty()))))
+    }
+
+    fun typeNumber(
+        command: Command,
+        typed: String,
+    ) {
+        val ask = dialogs.value.numberAsk ?: return
+        val fields = ask.fields.map { if (it.command == command) NumberField(command, typed) else it }
+        dialogs.value = dialogs.value.copy(numberAsk = NumberAsk(fields))
+    }
+
+    /** An empty field clears that Command's Number, switching it off; any other refused field keeps the sheet open. */
+    fun saveNumbers() {
+        val ask = dialogs.value.numberAsk ?: return
+        val checked = ask.fields.map { it to normalisedNumber(it.typed) }
+        if (checked.any { (field, number) -> field.typed.isNotBlank() && number == null }) {
+            val fields =
+                checked.map { (field, number) ->
+                    field.copy(
+                        refused =
+                            field.typed.isNotBlank() && number == null,
+                    )
+                }
+            dialogs.value = dialogs.value.copy(numberAsk = NumberAsk(fields))
+            return
+        }
+        dialogs.value = dialogs.value.copy(numberAsk = null)
+        viewModelScope.launch {
+            checked.forEach { (field, number) -> fuchy.setNumber(field.command, number) }
+            if (checked.any { it.second != null }) channel.send(FuchyEvent.AskToCall)
+        }
+    }
+
+    /** *Not now*: the fucha stays on, and its Commands that call stay off until a Number is typed. */
+    fun dismissNumbers() {
+        dialogs.value = dialogs.value.copy(numberAsk = null)
+    }
+
     /** The clashes are settled: then the grant, before the city, then the city (phase-F.md section 5). */
     private suspend fun afterClashes(fucha: Fucha) {
         val state = fuchy.find(fucha.id)?.state
@@ -185,7 +256,17 @@ class FuchyViewModel(
         when {
             missing.isNotEmpty() -> dialogs.value = dialogs.value.copy(grantAsk = GrantAsk(fucha, missing))
             fucha.needsCity && state?.city == null -> channel.send(FuchyEvent.PickCity(fucha))
-            else -> fuchy.switchOn(fucha)
+            else -> {
+                fuchy.switchOn(fucha)
+                askMissingNumbers(fucha)
+            }
+        }
+    }
+
+    private suspend fun askMissingNumbers(fucha: Fucha) {
+        val missing = fucha.commands.filter { it.calls && fuchy.numberFor(it) == null }
+        if (missing.isNotEmpty()) {
+            dialogs.value = dialogs.value.copy(numberAsk = NumberAsk(missing.map { NumberField(it, "") }))
         }
     }
 

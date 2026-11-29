@@ -44,6 +44,7 @@ class ListeningService : Service() {
         val persona: Persona,
         val enabled: Set<Command>,
         val hearing: Hearing,
+        val refused: DialRefusal? = null,
     )
 
     private val listening get() = (application as MainApplication).container.listening
@@ -62,12 +63,12 @@ class ListeningService : Service() {
             return START_NOT_STICKY
         }
         // startForeground must come before this call returns; all three reads are small files.
-        val (persona, on) =
+        val (persona, listenFor) =
             runBlocking(Dispatchers.IO) {
                 strings = inAppLanguage()
-                preferences.persona.first() to container.fuchy.on.first()
+                preferences.persona.first() to container.fuchy.listenFor.first()
             }
-        val enabled = enabledCommands(on, GateNumber.get(this))
+        val enabled = listenFor.enabled
         if (!goForeground(persona, enabled)) {
             stopSelf()
             return START_NOT_STICKY
@@ -76,13 +77,10 @@ class ListeningService : Service() {
         run?.cancel()
         run =
             scope.launch {
-                listening.start(enabled, commandDecoys(on), persona)
+                listening.start(enabled, listenFor.decoys, persona)
                 launch(Dispatchers.IO) { preferences.setListeningWanted(container.installedAt) }
                 launch { preferences.persona.distinctUntilChanged().collect { listening.switchTo(it) } }
-                val commands =
-                    container.fuchy.on
-                        .map { enabledCommands(it, GateNumber.get(this@ListeningService)) to commandDecoys(it) }
-                        .distinctUntilChanged()
+                val commands = container.fuchy.listenFor
                 launch {
                     commands.collect { (enabled, decoys) ->
                         if (enabled.isEmpty()) container.stopListening() else listening.switchTo(enabled, decoys)
@@ -91,11 +89,12 @@ class ListeningService : Service() {
                 launch {
                     combine(
                         preferences.persona,
-                        commands.map { it.first },
+                        commands.map { it.enabled },
                         listening.state.map { it.hearing },
-                        ::Triple,
+                        listening.state.map { it.refused },
+                        ::Shown,
                     ).distinctUntilChanged()
-                        .collect { (persona, enabled, hearing) -> renotify(persona, enabled, hearing) }
+                        .collect { renotify(it) }
                 }
                 listening.running.first { !it }
                 stopSelf()
@@ -108,7 +107,7 @@ class ListeningService : Service() {
         scope.launch {
             strings = withContext(Dispatchers.IO) { inAppLanguage() }
             createChannel()
-            shown?.let { renotify(it.persona, it.enabled, it.hearing) }
+            shown?.let(::renotify)
         }
     }
 
@@ -127,7 +126,7 @@ class ListeningService : Service() {
             ServiceCompat.startForeground(
                 this,
                 NOTIFICATION_ID,
-                notification(persona, enabled, Hearing.HEARS),
+                notification(Shown(persona, enabled, Hearing.HEARS)),
                 ServiceInfo.FOREGROUND_SERVICE_TYPE_MICROPHONE,
             )
             shown = Shown(persona, enabled, Hearing.HEARS)
@@ -138,19 +137,15 @@ class ListeningService : Service() {
         }
     }
 
-    private fun renotify(
-        persona: Persona,
-        enabled: Set<Command>,
-        hearing: Hearing,
-    ) {
+    private fun renotify(wanted: Shown) {
         // A hidden notification leaves no Stop outside the app, so Listening ends (phase-2.md).
         if (listeningNotificationBlock() != null) {
             listening.stop()
             return
         }
         try {
-            NotificationManagerCompat.from(this).notify(NOTIFICATION_ID, notification(persona, enabled, hearing))
-            shown = Shown(persona, enabled, hearing)
+            NotificationManagerCompat.from(this).notify(NOTIFICATION_ID, notification(wanted))
+            shown = wanted
         } catch (e: SecurityException) {
             Log.e(TAG, "notification refused", e)
             listening.stop()
@@ -167,11 +162,7 @@ class ListeningService : Service() {
         )
     }
 
-    private fun notification(
-        persona: Persona,
-        enabled: Set<Command>,
-        hearing: Hearing,
-    ): Notification {
+    private fun notification(shown: Shown): Notification {
         val open =
             PendingIntent.getActivity(
                 this,
@@ -189,8 +180,8 @@ class ListeningService : Service() {
         return NotificationCompat
             .Builder(this, CHANNEL_ID)
             .setSmallIcon(R.drawable.ic_notification)
-            .setContentTitle(strings.getString(persona.listeningRes()))
-            .setContentText(stateText(persona, enabled, hearing))
+            .setContentTitle(strings.getString(shown.persona.listeningRes()))
+            .setContentText(stateText(shown))
             .setContentIntent(open)
             .addAction(0, strings.getString(R.string.home_stop), stop)
             .setOngoing(true)
@@ -200,15 +191,12 @@ class ListeningService : Service() {
             .build()
     }
 
-    private fun stateText(
-        persona: Persona,
-        enabled: Set<Command>,
-        hearing: Hearing,
-    ): String? =
-        when (hearing) {
+    private fun stateText(shown: Shown): String? =
+        when (shown.hearing) {
             Hearing.HEARS ->
-                (enabled.firstOrNull { it.calls } ?: enabled.firstOrNull())
-                    ?.let { strings.getString(R.string.listening_say, it.spoken(persona)) }
+                shown.refused?.let { strings.getString(it.textRes(shown.persona)) }
+                    ?: (shown.enabled.firstOrNull { it.calls } ?: shown.enabled.firstOrNull())
+                        ?.let { strings.getString(R.string.listening_say, it.spoken(shown.persona)) }
             Hearing.PAUSED_FOR_CALL -> strings.getString(R.string.listening_paused_call)
             Hearing.CANNOT_HEAR -> strings.getString(R.string.listening_cannot_hear)
         }
@@ -239,4 +227,15 @@ fun Persona.listeningRes(): Int =
     when (this) {
         Persona.DAREK -> R.string.home_listening
         Persona.DARIA -> R.string.home_listening_daria
+    }
+
+// Two resources per line where the Persona speaks: Polish verbs agree with her (ADR-0016).
+private fun DialRefusal.textRes(persona: Persona): Int =
+    when (this) {
+        DialRefusal.FAILED -> R.string.listening_call_failed
+        DialRefusal.UNHEARD_REPLY ->
+            when (persona) {
+                Persona.DAREK -> R.string.listening_not_called
+                Persona.DARIA -> R.string.listening_not_called_daria
+            }
     }

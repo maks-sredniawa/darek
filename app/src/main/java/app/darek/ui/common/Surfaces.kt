@@ -102,7 +102,7 @@ fun DetailScaffold(
 @Composable
 fun WarningBanner(
     title: String,
-    body: String,
+    body: String?,
     actionLabel: String,
     onAct: () -> Unit,
     modifier: Modifier = Modifier,
@@ -110,7 +110,7 @@ fun WarningBanner(
     Notice(
         tone = NoticeTone.WARNING,
         title = title,
-        lines = listOf(body),
+        lines = listOfNotNull(body),
         modifier = modifier.padding(start = Spacing.base, end = Spacing.base, top = Spacing.base),
         action = actionLabel to onAct,
     )

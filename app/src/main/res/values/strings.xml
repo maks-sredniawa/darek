@@ -26,6 +26,9 @@
     <string name="listening_say">Say: %1$s</string>
     <string name="listening_paused_call">Paused, call in progress</string>
     <string name="listening_cannot_hear">Can\'t hear, microphone busy</string>
+    <string name="listening_not_called">I didn\'t call: I couldn\'t say what I was doing.</string>
+    <string name="listening_not_called_daria">I didn\'t call: I couldn\'t say what I was doing.</string>
+    <string name="listening_call_failed">I couldn\'t call.</string>
     <string name="home_hearing">Darek hears you…</string>
     <string name="home_hearing_daria">Daria hears you…</string>
     <string name="home_stop">Stop</string>
@@ -186,6 +189,21 @@
     <string name="fuchy_off_not_granted">Off: not allowed %1$s</string>
     <string name="fuchy_off_never">Off: Gig permissions never allow %1$s</string>
     <string name="fuchy_city">City</string>
+    <!-- The Number per Command that calls (phase-3.md section 2). %1$s is the Command's Polish phrase. -->
+    <string name="number_for">Number for “%1$s”</string>
+    <string name="number_label">Phone number</string>
+    <string name="number_helper">The number of your gate opener\'s SIM. Darek calls it when you say the command.</string>
+    <string name="number_helper_daria">The number of your gate opener\'s SIM. Daria calls it when you say the command.</string>
+    <string name="number_error">Type 3 to 15 digits, with + in front if you need it.</string>
+    <string name="number_save">Save</string>
+    <string name="number_not_now">Not now</string>
+    <string name="number_none">No number</string>
+    <string name="number_set">Set the number</string>
+    <string name="number_set_named">Set the number for “%1$s”</string>
+    <string name="number_edit_named">Change the number for “%1$s”</string>
+    <string name="call_denied">Darek can\'t call: allow calls for Darek.</string>
+    <string name="call_denied_daria">Daria can\'t call: allow calls for Darek.</string>
+    <string name="call_allow">Allow</string>
     <string name="grant_title">Allow the gig %1$s to use: %2$s?</string>
     <string name="grant_addresses">It connects only to:</string>
     <string name="grant_sends">It sends: %1$s.</string>

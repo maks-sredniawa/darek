@@ -14,6 +14,10 @@ val ownFucha: Fucha by lazy { OwnFucha.from(ownFuchaFile) }
 
 fun ownCommand(id: String) = ownFucha.commands.single { it.id == id }
 
+/** Darek's own fucha's state with [number] typed for *otwórz bramę*, or none. */
+fun gateNumbered(number: String?): Map<String, FuchaState> =
+    number?.let { mapOf(ownFucha.id to FuchaState(on = true, numbers = mapOf("gate" to it))) }.orEmpty()
+
 val weather =
     FuchaSource(
         format = 1,

@@ -56,6 +56,10 @@ class Listening(
     private val volume: () -> Float,
     /** What a Command whose action builds its own Reply says (`Action.speaksReply`), such as the weather. */
     private val built: suspend (Command) -> Line,
+    /** Read when the cancel window ends, so a Number cleared meanwhile is not dialled. */
+    private val numberFor: suspend (Command) -> String?,
+    /** Whether Darek's own screen is in the foreground, which ADR-0011's unheard-Reply rule reads. */
+    private val onScreen: () -> Boolean,
 ) {
     enum class Phase { OFF, PREPARING, ON }
 
@@ -66,6 +70,8 @@ class Listening(
         /** A partial result holds the Persona's name: it shows it is hearing before the Command is finished. */
         val hearingName: Boolean = false,
         val hearing: Hearing = Hearing.HEARS,
+        /** The last Command that calls did not call; shown in the notification until another Command fires. */
+        val refused: DialRefusal? = null,
     )
 
     private val appContext = context.applicationContext
@@ -96,9 +102,10 @@ class Listening(
     private data class Answer(
         val label: String,
         val text: String?,
-        val calls: Boolean = false,
-        val builds: Command? = null,
-    )
+        val command: Command? = null,
+    ) {
+        val calls: Boolean get() = command?.calls == true
+    }
 
     /** True from [start] until Listening is stopped or fails. */
     val running: Flow<Boolean> get() = runs.requested
@@ -139,7 +146,7 @@ class Listening(
         ) {
             return
         }
-        mutableState.update { it.copy(phase = Phase.PREPARING, failed = false) }
+        mutableState.update { it.copy(phase = Phase.PREPARING, failed = false, refused = null) }
         var nameAnswer: LoadedLine? = null
         try {
             coroutineScope {
@@ -192,11 +199,11 @@ class Listening(
                         }
                     if (answer == null) continue
                     Log.i(TAG, "reaction=${answer.label}")
-                    mutableState.update { it.copy(hearingName = false) }
-                    val text = answer.text ?: built(checkNotNull(answer.builds)).by(persona)
+                    mutableState.update { it.copy(hearingName = false, refused = null) }
+                    val text = answer.text ?: built(checkNotNull(answer.command)).by(persona)
                     mutableState.update { it.copy(lastReply = text) }
                     if (answer.calls) {
-                        callPlaced(loaded, grammar, persona, answer.label, text)
+                        callPlaced(loaded, grammar, persona, checkNotNull(answer.command), text)
                     } else {
                         Log.i(VOICE_TAG, "reply reaction=${answer.label} end=${speak(persona, text)}")
                     }
@@ -262,16 +269,7 @@ class Listening(
         val reaction = reactionTo(tokens, enabled, persona)
         if (reaction is Reaction.Fires) {
             val command = reaction.command
-            return Answer(
-                command.label,
-                command.reply?.by(persona),
-                command.calls,
-                builds =
-                    command.takeIf {
-                        it.reply ==
-                            null
-                    },
-            )
+            return Answer(command.label, command.reply?.by(persona), command)
         }
         ListeningExtras.reply(appContext, tokens, persona)?.let { return Answer("EXTRA", it) }
         return when (reaction) {
@@ -300,13 +298,15 @@ class Listening(
         model: Model,
         grammar: String,
         persona: Persona,
-        label: String,
+        command: Command,
         text: String,
     ) {
         val window = CancelWindow().also { cancelWindow = it }
+        var reply = PlaybackEnd.FAILED
         val decision =
             try {
-                Log.i(VOICE_TAG, "reply reaction=$label end=${speak(persona, text)}")
+                reply = speak(persona, text)
+                Log.i(VOICE_TAG, "reply reaction=${command.label} end=$reply")
                 val replyEnded = SystemClock.elapsedRealtime()
                 merge(
                     Recogniser(model)
@@ -335,21 +335,33 @@ class Listening(
         when (decision) {
             CancelWindow.Decision.DIAL -> {
                 currentCoroutineContext().ensureActive()
-                if (!dial()) say(persona, CALL_FAILED)
+                when {
+                    !dialsAfter(reply, onScreen()) -> refuse(DialRefusal.UNHEARD_REPLY)
+                    !dial(numberFor(command)) -> {
+                        refuse(DialRefusal.FAILED)
+                        say(persona, CALL_FAILED)
+                    }
+                }
             }
             CancelWindow.Decision.CANCELLED -> say(persona, CALL_CANCELLED)
             CancelWindow.Decision.CANNOT_HEAR -> {
                 hears(false)
+                refuse(DialRefusal.FAILED)
                 say(persona, CALL_FAILED)
             }
             CancelWindow.Decision.STOPPED, CancelWindow.Decision.WAIT -> Unit
         }
     }
 
-    // CALL_PHONE is in the debug manifest only: a release has no Number, and a denied grant is a failed dial.
+    private fun refuse(refusal: DialRefusal) {
+        Log.i(TAG, "dial refused=$refusal")
+        mutableState.update { it.copy(refused = refusal) }
+    }
+
+    // A denied CALL_PHONE is a failed dial, said and shown like any other (ADR-0011).
     @SuppressLint("MissingPermission")
-    private fun dial(): Boolean {
-        val number = GateNumber.get(appContext) ?: return false
+    private fun dial(number: String?): Boolean {
+        if (number == null) return false
         return runCatching {
             appContext
                 .getSystemService(TelecomManager::class.java)

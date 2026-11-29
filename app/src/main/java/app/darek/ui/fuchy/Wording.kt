@@ -1,5 +1,6 @@
 package app.darek.ui.fuchy
 
+import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
 import androidx.compose.material.icons.Icons
@@ -12,6 +13,10 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.AnnotatedString
+import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.buildAnnotatedString
+import androidx.compose.ui.text.intl.LocaleList
 import app.darek.R
 import app.darek.fuchy.City
 import app.darek.fuchy.Clash
@@ -39,6 +44,23 @@ fun Approval(
             style = MaterialTheme.typography.labelLarge,
             color = color,
         )
+    }
+}
+
+/**
+ * [id] with [phrase] in it, the phrase marked Polish so TalkBack reads it in Polish inside a sentence
+ * in another language (phase-3.md section 2). [phrase] is always Polish (ADR-0012).
+ */
+@Composable
+fun withPhrase(
+    @StringRes id: Int,
+    phrase: String,
+): AnnotatedString {
+    val text = stringResource(id, phrase)
+    val start = text.indexOf(phrase)
+    return buildAnnotatedString {
+        append(text)
+        if (start >= 0) addStyle(SpanStyle(localeList = LocaleList("pl")), start, start + phrase.length)
     }
 }
 

@@ -1,5 +1,8 @@
 package app.darek.ui.fuchy
 
+import android.Manifest
+import android.content.Context
+import android.content.pm.PackageManager
 import android.net.Uri
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -12,18 +15,25 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.toggleable
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Delete
+import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LocalMinimumInteractiveComponentSize
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.ModalBottomSheet
+import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
+import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -35,13 +45,25 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.error
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.onClick
+import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.text
+import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.text.input.KeyboardType
+import androidx.core.content.ContextCompat
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import app.darek.R
 import app.darek.fuchy.Fucha
+import app.darek.listen.Command
+import app.darek.listen.Persona
 import app.darek.theme.Spacing
 import app.darek.ui.appViewModelExtras
 import app.darek.ui.common.CheckSwitch
@@ -71,6 +93,8 @@ fun FuchyScreen(
     val report: (Fucha) -> Unit = { fucha ->
         if (!context.reportFucha(fucha)) scope.launch { snackbars.showSnackbar(noMailApp) }
     }
+    // Refused, the Number stays: the dial then fails out loud and in the notification, and Settings warns.
+    val askToCall = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) {}
     LaunchedEffect(viewModel) {
         viewModel.events.collect {
             when (it) {
@@ -85,6 +109,8 @@ fun FuchyScreen(
                         ),
                     )
                 is FuchyEvent.PickCity -> onPickCity(it.fucha.id, true)
+                FuchyEvent.AskToCall ->
+                    if (!context.canCall()) askToCall.launch(Manifest.permission.CALL_PHONE)
             }
         }
     }
@@ -106,6 +132,7 @@ fun FuchyScreen(
                     onRemove = null,
                     onPickCity = onPickCity,
                     onReport = report,
+                    onSetNumber = viewModel::askNumber,
                 )
             }
             SectionHeader(stringResource(R.string.fuchy_installed))
@@ -124,6 +151,7 @@ fun FuchyScreen(
                     onRemove = viewModel::askRemove,
                     onPickCity = onPickCity,
                     onReport = report,
+                    onSetNumber = viewModel::askNumber,
                 )
             }
             SectionHeader(stringResource(R.string.fuchy_add))
@@ -197,6 +225,16 @@ fun FuchyScreen(
         )
     }
 
+    state.numberAsk?.let { ask ->
+        NumberSheet(
+            ask,
+            persona = state.persona,
+            onType = viewModel::typeNumber,
+            onSave = viewModel::saveNumbers,
+            onDismiss = viewModel::dismissNumbers,
+        )
+    }
+
     state.removing?.let { fucha ->
         AlertDialog(
             onDismissRequest = viewModel::dismissRemove,
@@ -225,9 +263,11 @@ private fun FuchaRowView(
     onRemove: ((Fucha) -> Unit)?,
     onPickCity: (fuchaId: String, switchOn: Boolean) -> Unit,
     onReport: (Fucha) -> Unit,
+    onSetNumber: (Calling) -> Unit,
 ) {
     val fucha = row.installed.fucha
     FuchaSwitchRow(row, onSwitch, onRemove)
+    row.calling.forEach { CallingRow(it, onSetNumber) }
     row.installed.state?.city?.takeIf { fucha.needsCity }?.let { city ->
         LinkRow(
             title = stringResource(R.string.fuchy_city),
@@ -312,4 +352,121 @@ private fun offText(because: OffBecause): String =
                 stringResource(because.permission.labelRes()),
             )
         is OffBecause.Never -> stringResource(R.string.fuchy_off_never, stringResource(because.permission.labelRes()))
+    }
+
+/** A Command that calls, its Number or *No number*, and the button that sets it; each control names the Command. */
+@Composable
+private fun CallingRow(
+    calling: Calling,
+    onSetNumber: (Calling) -> Unit,
+) {
+    val phrase = calling.command.phrase
+    Row(
+        modifier = Modifier.fillMaxWidth().padding(start = Spacing.block, end = Spacing.tight),
+        horizontalArrangement = Arrangement.spacedBy(Spacing.base),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(Spacing.hair)) {
+            Text(withPhrase(R.string.install_command, phrase), style = MaterialTheme.typography.bodyLarge)
+            Text(
+                calling.number ?: stringResource(R.string.number_none),
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
+        val set = { onSetNumber(calling) }
+        if (calling.number == null) {
+            val named = withPhrase(R.string.number_set_named, phrase)
+            TextButton(onClick = set, modifier = Modifier.named(named, set)) {
+                Text(stringResource(R.string.number_set))
+            }
+        } else {
+            val named = withPhrase(R.string.number_edit_named, phrase)
+            IconButton(onClick = set, modifier = Modifier.named(named, set)) {
+                Icon(Icons.Filled.Edit, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
+            }
+        }
+    }
+}
+
+/** *Save* stays enabled: a refused Number shows its error only once it is tapped (phase-3.md section 2). */
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun NumberSheet(
+    ask: NumberAsk,
+    persona: Persona,
+    onType: (Command, String) -> Unit,
+    onSave: () -> Unit,
+    onDismiss: () -> Unit,
+) {
+    ModalBottomSheet(
+        onDismissRequest = onDismiss,
+        sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
+    ) {
+        Column(
+            modifier =
+                Modifier
+                    .fillMaxWidth()
+                    .verticalScroll(rememberScrollState())
+                    .padding(horizontal = Spacing.base)
+                    .padding(bottom = Spacing.base),
+            verticalArrangement = Arrangement.spacedBy(Spacing.snug),
+        ) {
+            ask.fields.forEach { field -> NumberFieldView(field, persona, onType) }
+            Row(
+                modifier = Modifier.align(Alignment.End),
+                horizontalArrangement = Arrangement.spacedBy(Spacing.tight),
+            ) {
+                TextButton(onClick = onDismiss) { Text(stringResource(R.string.number_not_now)) }
+                Button(onClick = onSave) { Text(stringResource(R.string.number_save)) }
+            }
+        }
+    }
+}
+
+@Composable
+private fun NumberFieldView(
+    field: NumberField,
+    persona: Persona,
+    onType: (Command, String) -> Unit,
+) {
+    val title = withPhrase(R.string.number_for, field.command.phrase)
+    val error = stringResource(R.string.number_error)
+    Text(title, style = MaterialTheme.typography.titleLarge, modifier = Modifier.semantics { heading() })
+    OutlinedTextField(
+        value = field.typed,
+        onValueChange = { onType(field.command, it) },
+        label = {
+            Text(stringResource(R.string.number_label), modifier = Modifier.clearAndSetSemantics { text = title })
+        },
+        supportingText = { Text(if (field.refused) error else stringResource(persona.numberHelperRes())) },
+        isError = field.refused,
+        singleLine = true,
+        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Phone, imeAction = ImeAction.Done),
+        modifier = Modifier.fillMaxWidth().semantics { if (field.refused) error(error) },
+    )
+}
+
+/** A button named by [name] rather than its visible text; clearing its semantics drops its click, so it is set again. */
+private fun Modifier.named(
+    name: AnnotatedString,
+    onClick: () -> Unit,
+): Modifier =
+    clearAndSetSemantics {
+        text = name
+        role = Role.Button
+        onClick {
+            onClick()
+            true
+        }
+    }
+
+private fun Context.canCall(): Boolean =
+    ContextCompat.checkSelfPermission(this, Manifest.permission.CALL_PHONE) == PackageManager.PERMISSION_GRANTED
+
+// Two resources per line where the Persona is named: Polish verbs agree with her (ADR-0016).
+private fun Persona.numberHelperRes(): Int =
+    when (this) {
+        Persona.DAREK -> R.string.number_helper
+        Persona.DARIA -> R.string.number_helper_daria
     }
