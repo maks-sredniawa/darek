@@ -413,7 +413,7 @@ production track not being open to the account yet, and says nothing about the s
   them.
 - **Re-read *Target audience and content* after the content rating exists.** The page judges its
   age bands against the rating, and on Darek it said the under-13 bands were blocked by an ESRB
-  rating before any rating existed (`play-app-content.md`).
+  rating before any rating existed (`play-app-content.md`). Done 2026-11-29: the block had lifted.
 
 ## Going to production (manual, gated, staged)
 
