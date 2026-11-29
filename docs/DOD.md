@@ -191,9 +191,10 @@ Console matches. A new permission, foreground service or data type is a Console 
 - [ ] **The 0.16.0 full description reaches the Console by hand**: no production workflow has run
       yet, so once 0.16.0 is on internal, send both locales' rewritten full description
       (`store-listing.md`: no test-build paragraph, the gate as Darek's own fucha) as
-      `play-metadata.py` renders it. The 0.18.0 garage and wicket sentence goes with it only once
-      *Bramy* is on the fuchy page (`maks-sredniawa/darek-fuchy#2` merged and its signed file
-      live); until then, send the description without that sentence.
+      `play-metadata.py` renders it. The 0.18.0 garage and wicket sentence goes with it: *Bramy*
+      is on the fuchy page (`maks-sredniawa/darek-fuchy#2` merged and signed, and phase 3's R3
+      installed it from the live page), so the full description with that sentence is ready to
+      send. Sending it stays the owner's step, part of the pending listing submit.
 
 ## Phase F — the weather fucha from the fuchy page
 
