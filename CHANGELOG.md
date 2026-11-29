@@ -1,5 +1,18 @@
 # Changelog
 
+## [0.16.0](https://github.com/maks-sredniawa/darek/compare/v0.15.2...v0.16.0) (2026-11-29)
+
+
+### Features
+
+* a Number per Command that calls, CALL_PHONE in the release and no dial after an unheard Reply ([aa1b8a5](https://github.com/maks-sredniawa/darek/commit/aa1b8a51ddfe6c23ed8fd91cd22ee62f6ef8124b))
+
+
+### Bug Fixes
+
+* announce a refused Number and start the field's name with its label ([5e12313](https://github.com/maks-sredniawa/darek/commit/5e123132127375188a3cee50ce465ef2c52d1b2e))
+* let the store take only a normalised Number ([e170eb1](https://github.com/maks-sredniawa/darek/commit/e170eb1ea01ef18d016e91aabc2ee948e07af83b))
+
 ## [0.15.2](https://github.com/maks-sredniawa/darek/compare/v0.15.1...v0.15.2) (2026-11-29)
 
 
