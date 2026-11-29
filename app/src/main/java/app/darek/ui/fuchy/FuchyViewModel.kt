@@ -79,7 +79,6 @@ data class FuchaRow(
         installed.fucha.rewritable.map { Replying(it, installed.state?.replies?.get(it.id)) }
 }
 
-/** What the Reply editor shows: the text being typed, else the user's Reply, else the fucha's own in [persona]'s gender. */
 fun Replying.shown(
     typed: String?,
     persona: Persona,
@@ -241,7 +240,11 @@ class FuchyViewModel(
 
     fun remove() {
         val fucha = dialogs.value.removing ?: return
-        dialogs.value = dialogs.value.copy(removing = null)
+        dialogs.value =
+            dialogs.value.copy(
+                removing = null,
+                typedReplies = dialogs.value.typedReplies.filterKeys { it.fucha != fucha.id },
+            )
         viewModelScope.launch { fuchy.remove(fucha.id) }
     }
 
@@ -274,7 +277,6 @@ class FuchyViewModel(
         dialogs.value = dialogs.value.copy(numberAsk = null)
     }
 
-    /** Kept as it is typed; a blank field, or the fucha's own Reply typed back, restores the fucha's own. */
     fun typeReply(
         replying: Replying,
         typed: String,
