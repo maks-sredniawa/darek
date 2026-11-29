@@ -355,9 +355,22 @@ it gets the page's usual *Switch it on in Your gigs*, since the page has no swit
 | --- | --- | --- | --- |
 | R1 | A: the background dial on HyperOS (section 1) | `adb logcat -s DarekListen`, `adb shell dumpsys telecom` | *(not yet taken)* |
 | R2 | A stranger's path on a fresh emulator: card → Fuchy page → *Set the number* on *otwórz bramę* → Number → `CALL_PHONE` → the phrase → `cancel window=DIAL` | `emulator-test`, the phrase by `injectAudio` | *(not yet taken)* |
-| R3 | A fucha that calls, from the page, on an emulator: grant, Number, its phrase dials | the same | *(not yet taken)* |
+| R3 | A fucha that calls, from the page, on an emulator: grant, Number, its phrase dials | the same | **Pass** on `pixel-api36`: *Bramy* installed from the page under its approved badge, switched on in *Your gigs* → the `call` grant → one Number sheet for *otwórz garaż* and *otwórz furtkę* → `CALL_PHONE` allowed, and Home's card gone; *„Darek, otwórz garaż"* by voice ended in an outgoing call to the typed Number; on a second boot *„anuluj"* in the window stopped it, with no call (2026-11-29) |
 | R4 | Your own Reply under both Personas, with digits in it | the same, `DarekVoice`; the speaker by gRPC `streamAudio`, read back with the host's `vosk` | **Pass** on `pixel-api36`: *„Brama otwarta o 7:30, numer 12."* on *powiedz coś*, no *will skip* line; *Play* said *„brama otwarta o siódmej trzydzieści numer dwanaście"* as Darek (f0 ≈ 110 Hz) and as Daria (≈ 218 Hz); the phrase by voice spoke it and Home showed it (2026-11-29) |
 | R5 | *Play* never speaks into an open microphone: Listening on, *powiedz coś*'s Reply *„Darek, powiedz coś."*, *Play* | `dumpsys audio` (recording and playback events), `DarekListen`, the phrase by `injectAudio` after | **Pass** on `pixel-api36`: the recording stopped before *Play* spoke and started again 11 ms after it ended, nothing fired; the phrase said next fired at once (2026-11-29) |
+
+**R3, the lines.** Numbers typed: 123456789 for *otwórz garaż*, 987654321 for *otwórz furtkę*.
+First boot: `reaction=bramy/garage` 18:33:01.481, `reply … end=MARKER` 02.860, `cancel window
+open startup=6ms` 02.865, `cancel window=DIAL` 04.903, `paused for a call` 05.719;
+`dumpsys telecom`: `CallTC@1 (MO - outgoing)`, `CREATED (com.maksforge.darek.debug…)` 04.917,
+`To address: tel:*********`; hung up, the call log read `number=123456789, type=2` and
+`DarekListen` `call ended, listening again`. Second boot: `reaction=bramy/garage` 18:30:19.120,
+`cancel window open` 20.136, *„anuluj"*, `cancel window=CANCELLED` 21.188; no `MO` entry and no
+new call-log row ten seconds on. Two *anuluj* on the first boot came too late and dialled: in
+its default mode the emulator queues the stream while the guest is not recording, so the lag
+grew with each fire (the reaction 1.0 s, 2.3 s, then 3.8 s after the clip) until *anuluj*
+landed after the window; a fresh boot starts with none. Seen on the way: the grant dialog for a
+fucha with no addresses shows *„Łączy się tylko z:"* with nothing after it.
 
 **R4, the lines.** `persona=DAREK`, then *Play*: `rec stop` 19:00:29.355, `player started`
 29.555, `stopped` 32.671; `vosk` free heard *gama otwartość siedem trzydzieści numer dwanaście*,
