@@ -53,7 +53,7 @@ The line that appears under the name in search results, and the most-read text i
 Say "Darek, otwórz bramę" and he calls your gate opener. In Polish, on-device.
 ```
 
-### Full description — 3525/4000
+### Full description — 3450/4000
 
 **No health or safety claims**, here or on any page the listing links to — Play's enforcement reads a
 linked page as part of the listing. Say what the app cannot do instead.
@@ -74,7 +74,7 @@ Darek is a Polish voice assistant for your gate. Say "Darek, otwórz bramę" and
 
 HOW IT WORKS
 
-Darek's own gig opens your gate once you type the phone number of your gate opener's SIM. A garage or a wicket is a gig from the gig page, with a number of its own.
+Darek's own gig opens your gate once you type the phone number of your gate opener's SIM.
 
 You start Listening yourself, in the app, from its notification or from a Quick Settings tile. It never starts on its own, not even after the phone restarts, and while it is on, a notification says that Darek is listening.
 
@@ -127,14 +127,14 @@ Darek
 Powiedz „Darek, otwórz bramę”, a on odpowie i zadzwoni do bramy. Po polsku.
 ```
 
-### Full description — 3665/4000
+### Full description — 3598/4000
 
 ```
 Darek to głosowy asystent do twojej bramy. Powiedz „Darek, otwórz bramę”, a on odpowie na głos i zadzwoni do sterownika GSM bramy, więc nie musisz sięgać po telefon. Rozpoznawanie mowy, odpowiedź i połączenie odbywają się w telefonie, a nic, co Darek usłyszy, nie opuszcza telefonu.
 
 JAK TO DZIAŁA
 
-Własna fucha Darka otwiera bramę, gdy wpiszesz numer karty SIM w sterowniku bramy. Garaż albo furtka to fucha ze strony z fuchami, z własnym numerem.
+Własna fucha Darka otwiera bramę, gdy wpiszesz numer karty SIM w sterowniku bramy.
 
 Słuchanie włączasz w aplikacji, w jej powiadomieniu albo kafelkiem w szybkich ustawieniach. Nigdy nie włącza się samo, nawet po ponownym uruchomieniu telefonu, a gdy jest włączone, powiadomienie mówi, że Darek słucha.
 
