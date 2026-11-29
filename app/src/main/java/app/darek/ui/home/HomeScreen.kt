@@ -173,6 +173,7 @@ fun HomeScreen(
                         },
                         onStop = viewModel::stopListening,
                     )
+                    if (!state.configured) FirstRunCard(state.persona, onChoose = onOpenPage)
                     state.lastReply?.let { reply ->
                         Text(
                             text = "„$reply”",

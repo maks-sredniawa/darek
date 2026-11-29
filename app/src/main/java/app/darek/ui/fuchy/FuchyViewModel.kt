@@ -73,11 +73,28 @@ data class NumberField(
     val command: Command,
     val typed: String,
     val refused: Boolean = false,
-)
+) {
+    val notANumber: Boolean get() = typed.isNotBlank() && Number.normalised(typed) == null
+}
 
 data class NumberAsk(
     val fields: List<NumberField>,
-)
+) {
+    fun typed(
+        command: Command,
+        typed: String,
+    ) = NumberAsk(fields.map { if (it.command == command) NumberField(command, typed) else it })
+
+    /** Each Command's Number, null to clear it; null for the whole ask while any typed field is not a Number. */
+    fun numbers(): List<Pair<Command, Number?>>? =
+        fields.takeIf { it.none(NumberField::notANumber) }?.map { it.command to Number.normalised(it.typed) }
+
+    fun refused() = NumberAsk(fields.map { it.copy(refused = it.notANumber) })
+
+    companion object {
+        fun of(calling: Calling) = NumberAsk(listOf(NumberField(calling.command, calling.number.orEmpty())))
+    }
+}
 
 /** A switch-on waiting for the user's grant (phase-F.md section 5). */
 data class GrantAsk(
@@ -203,8 +220,7 @@ class FuchyViewModel(
 
     /** *Set the number*, or the edit button beside one already set. */
     fun askNumber(calling: Calling) {
-        dialogs.value =
-            dialogs.value.copy(numberAsk = NumberAsk(listOf(NumberField(calling.command, calling.number.orEmpty()))))
+        dialogs.value = dialogs.value.copy(numberAsk = NumberAsk.of(calling))
     }
 
     fun typeNumber(
@@ -212,29 +228,17 @@ class FuchyViewModel(
         typed: String,
     ) {
         val ask = dialogs.value.numberAsk ?: return
-        val fields = ask.fields.map { if (it.command == command) NumberField(command, typed) else it }
-        dialogs.value = dialogs.value.copy(numberAsk = NumberAsk(fields))
+        dialogs.value = dialogs.value.copy(numberAsk = ask.typed(command, typed))
     }
 
     /** An empty field clears that Command's Number, switching it off; any other refused field keeps the sheet open. */
     fun saveNumbers() {
         val ask = dialogs.value.numberAsk ?: return
-        val checked = ask.fields.map { it to Number.normalised(it.typed) }
-        if (checked.any { (field, number) -> field.typed.isNotBlank() && number == null }) {
-            val fields =
-                checked.map { (field, number) ->
-                    field.copy(
-                        refused =
-                            field.typed.isNotBlank() && number == null,
-                    )
-                }
-            dialogs.value = dialogs.value.copy(numberAsk = NumberAsk(fields))
-            return
-        }
+        val numbers = ask.numbers() ?: return run { dialogs.value = dialogs.value.copy(numberAsk = ask.refused()) }
         dialogs.value = dialogs.value.copy(numberAsk = null)
         viewModelScope.launch {
-            checked.forEach { (field, number) -> fuchy.setNumber(field.command, number) }
-            if (checked.any { it.second != null }) channel.send(FuchyEvent.AskToCall)
+            numbers.forEach { (command, number) -> fuchy.setNumber(command, number) }
+            if (numbers.any { it.second != null }) channel.send(FuchyEvent.AskToCall)
         }
     }
 

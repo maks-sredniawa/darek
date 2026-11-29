@@ -8,16 +8,19 @@ import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import app.darek.MainApplication
 import app.darek.data.AppPreferences
+import app.darek.fuchy.Fuchy
 import app.darek.listen.Hearing
 import app.darek.listen.Listening
 import app.darek.listen.ListeningService
 import app.darek.listen.Persona
+import app.darek.listen.configured
 import app.darek.tip.TipJar
 import app.darek.tip.tipAskDue
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import java.time.Instant
@@ -36,12 +39,15 @@ data class HomeUiState(
     /** The background disclosure was accepted on this install; it comes before the first service start. */
     val disclosed: Boolean = false,
     val setupShown: Boolean = false,
+    /** True until read, so the first-run card never flashes past someone who has set Darek up. */
+    val configured: Boolean = true,
 )
 
 class HomeViewModel(
     private val preferences: AppPreferences,
     private val tipJar: TipJar,
     private val listening: Listening,
+    fuchy: Fuchy,
     private val installedAt: Instant,
     private val startListening: () -> Unit,
     private val userStop: () -> Unit,
@@ -71,6 +77,8 @@ class HomeViewModel(
             )
         }.combine(onceOnly) { state, (disclosed, setupShown) ->
             state.copy(disclosed = disclosed, setupShown = setupShown)
+        }.combine(fuchy.enabled.map(::configured)) { state, configured ->
+            state.copy(configured = configured)
         }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), HomeUiState())
 
     fun listen() = startListening()
@@ -130,6 +138,7 @@ class HomeViewModel(
                         app.container.preferences,
                         app.container.tipJar,
                         app.container.listening,
+                        app.container.fuchy,
                         app.container.installedAt,
                         { ListeningService.start(app) },
                         app.container::stopListening,

@@ -1,5 +1,8 @@
 package app.darek.ui.fuchy
 
+import android.Manifest
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -18,10 +21,12 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -38,7 +43,10 @@ import app.darek.ui.common.Notice
 import app.darek.ui.common.NoticeTone
 import app.darek.ui.common.SectionHeader
 
-/** *Strona z fuchami*: the installed ones first, then the rest, each with what it offers (phase-F.md section 7). */
+/**
+ * *Strona z fuchami*: Darek's own, then the installed ones, then the rest, each with what it offers
+ * (phase-F.md section 7, phase-3.md section 5).
+ */
 @Composable
 fun PageScreen(
     onBack: () -> Unit,
@@ -48,6 +56,11 @@ fun PageScreen(
     viewModel: PageViewModel = viewModel(factory = PageViewModel.Factory, extras = appViewModelExtras()),
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
+    val context = LocalContext.current
+    val askToCall = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) {}
+    LaunchedEffect(viewModel) {
+        viewModel.asksToCall.collect { if (!context.canCall()) askToCall.launch(Manifest.permission.CALL_PHONE) }
+    }
 
     DetailScaffold(
         title = stringResource(R.string.page_title),
@@ -55,6 +68,7 @@ fun PageScreen(
         modifier = modifier,
     ) { contentModifier ->
         Column(modifier = contentModifier.verticalScroll(rememberScrollState())) {
+            state.own?.let { OwnFuchaRow(it, onSetNumber = viewModel::askNumber, onOpenFuchy = onOpenFuchy) }
             val retry = stringResource(R.string.page_retry) to viewModel::retry
             when (state.load) {
                 PageLoad.Loading -> Loading()
@@ -84,6 +98,60 @@ fun PageScreen(
                 is PageLoad.Listed -> Listed(state, onInstall, onOpenFuchy)
             }
         }
+    }
+
+    state.numberAsk?.let { ask ->
+        NumberSheet(
+            ask,
+            persona = state.persona,
+            onType = viewModel::typeNumber,
+            onSave = viewModel::saveNumbers,
+            onDismiss = viewModel::dismissNumbers,
+        )
+    }
+}
+
+/** Its Commands that call, each with *Set the number* rather than a switch (phase-3.md section 5). */
+@Composable
+private fun OwnFuchaRow(
+    row: FuchaRow,
+    onSetNumber: (Calling) -> Unit,
+    onOpenFuchy: () -> Unit,
+) {
+    val fucha = row.installed.fucha
+    Column(
+        modifier = Modifier.fillMaxWidth().padding(horizontal = Spacing.base, vertical = Spacing.snug),
+        verticalArrangement = Arrangement.spacedBy(Spacing.hair),
+    ) {
+        Column(
+            modifier = Modifier.semantics(mergeDescendants = true) {},
+            verticalArrangement = Arrangement.spacedBy(Spacing.hair),
+        ) {
+            Text(fucha.name, style = MaterialTheme.typography.bodyLarge)
+            Text(
+                stringResource(R.string.page_built_in),
+                style = MaterialTheme.typography.labelLarge,
+                color = MaterialTheme.colorScheme.primary,
+            )
+            Text(
+                fucha.description,
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
+        if (!row.installed.on) SwitchOnInYourGigs(fucha.name, onOpenFuchy)
+    }
+    row.calling.forEach { CallingRow(it, onSetNumber) }
+}
+
+@Composable
+private fun SwitchOnInYourGigs(
+    name: String,
+    onOpenFuchy: () -> Unit,
+) {
+    val label = stringResource(R.string.page_switch_on_named, name)
+    OutlinedButton(onClick = onOpenFuchy, modifier = Modifier.semantics { contentDescription = label }) {
+        Text(stringResource(R.string.page_switch_on))
     }
 }
 
@@ -214,12 +282,7 @@ private fun PageRowView(
             }
             Offer.UpToDate, Offer.NeedsNewerDarek -> Unit
         }
-        if (row.installed?.on == false) {
-            val label = stringResource(R.string.page_switch_on_named, listing.name)
-            OutlinedButton(onClick = onOpenFuchy, modifier = Modifier.semantics { contentDescription = label }) {
-                Text(stringResource(R.string.page_switch_on))
-            }
-        }
+        if (row.installed?.on == false) SwitchOnInYourGigs(listing.name, onOpenFuchy)
     }
 }
 

@@ -63,6 +63,9 @@
     <string name="home_tip_ask_body">If it is useful to you, you can leave the developer a tip. It unlocks nothing, and the app will not ask again on this phone.</string>
     <string name="home_tip_ask_accept">Leave a tip</string>
     <string name="home_tip_ask_decline">No thanks</string>
+    <string name="home_first_run">What should Darek do?</string>
+    <string name="home_first_run_daria">What should Daria do?</string>
+    <string name="home_first_run_choose">Choose</string>
 
     <!-- Common actions -->
     <string name="action_back">Back</string>
@@ -120,6 +123,7 @@
     <string name="page_update_button">Update</string>
     <string name="page_switch_on">Switch it on in Your gigs</string>
     <string name="page_switch_on_named">Switch on %1$s in Your gigs</string>
+    <string name="page_built_in">Built in</string>
     <string name="install_no_internet">No internet connection, so the gig could not be downloaded.</string>
     <string name="settings_auto_update">Update gigs automatically</string>
     <string name="settings_auto_update_hint">Once a day, and when the gig page opens. An update that asks for more, or clashes with another gig, waits for you</string>
