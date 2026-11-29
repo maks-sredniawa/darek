@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.18.1](https://github.com/maks-sredniawa/darek/compare/v0.18.0...v0.18.1) (2026-11-29)
+
+
+### Bug Fixes
+
+* hide the grant's address heading when a fucha connects nowhere ([95bbfbc](https://github.com/maks-sredniawa/darek/commit/95bbfbc0a3e0b259b06c36ab845fbcbb675473e4))
+
 ## [0.18.0](https://github.com/maks-sredniawa/darek/compare/v0.17.0...v0.18.0) (2026-11-29)
 
 
