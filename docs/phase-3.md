@@ -268,6 +268,13 @@ with the phrase in Polish (section 2): *„Play the Reply of {command}"*, *„Re
 - ***„Stary, nie mam żadnej fuchy."*** stays as it is: it is already the answer while Darek is not
   configured, and the card is where it points.
 
+Built as follows. The card sits directly under *Słuchaj*, above the last Reply and the warnings; the
+tip's one ask keeps its place at the top. *Configured* is one function, `configured()` in
+`CommandMatch.kt`, read by both the answer and the card. On the page, Darek's own fucha shows its
+name, *„Wbudowana"*, its description and each Command that calls as in *Your gigs* (*No number* and
+*Set the number*, or the Number and its edit button); if the user switched it off in *Your gigs*,
+it gets the page's usual *Switch it on in Your gigs*, since the page has no switch.
+
 ---
 
 ## Tests
