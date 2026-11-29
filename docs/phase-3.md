@@ -218,7 +218,7 @@ Copy (English, translated per `translator-brief.md`):
 - **`Action.CALL` loses `ownOnly`.** A fucha from outside may declare it, and so `Permission.CALL`.
   The grant is asked like any other at switch-on (phase F), and the Number sheet follows it.
 - **The install screen** already lists *„Dzwonienie pod numer"*. It gains one line under it:
-  *„Dzwoni tylko pod numer, który sam wpiszesz."* (English: *„It only calls a number you type in
+  *„Dzwoni tylko pod numer wpisany przez ciebie."* (English: *„It only calls a number you type in
   yourself."*), true by construction, since a fucha never carries a Number (ADR-0015).
 - **An unapproved fucha that calls** installs behind the strong warning, as any unapproved fucha
   does, and switches on like any other (section 2). Nothing more: the Number is the consent
@@ -231,6 +231,13 @@ Copy (English, translated per `translator-brief.md`):
   bramę*.
 - **The full description** gets back the sentence B left out, in both languages: *„A garage or a
   wicket is a gig from the gig page, with a number of its own."* (`store-listing.md`).
+
+**As built.** The Polish line avoids *sam wpiszesz*, which would give the user a gender
+(`translator-brief.md` 6.2). *Uprawnienia fuch* lists calling beside the internet, with its default
+and its exceptions, so a grant of `call` is taken back there like any other and the grant dialog's
+*„You can take this back in Settings"* holds for it; taken back, the fucha is off and keeps its
+Numbers. `update_fuchy` stays Darek's own. An update that newly declares `call` waits for the user on
+the page, as any update that asks for more.
 
 ## 4. Your own Reply (D)
 
