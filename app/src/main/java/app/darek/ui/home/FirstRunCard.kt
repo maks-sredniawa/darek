@@ -11,6 +11,8 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
 import app.darek.R
 import app.darek.listen.Persona
 import app.darek.theme.Spacing
@@ -26,7 +28,11 @@ internal fun FirstRunCard(
 ) {
     Card(modifier = Modifier.fillMaxWidth()) {
         Column(modifier = Modifier.fillMaxWidth().padding(Spacing.base)) {
-            Text(stringResource(persona.firstRunRes()), style = MaterialTheme.typography.titleMedium)
+            Text(
+                stringResource(persona.firstRunRes()),
+                style = MaterialTheme.typography.titleMedium,
+                modifier = Modifier.semantics { heading() },
+            )
             Button(onClick = onChoose, modifier = Modifier.align(Alignment.End).padding(top = Spacing.tight)) {
                 Text(stringResource(R.string.home_first_run_choose))
             }
