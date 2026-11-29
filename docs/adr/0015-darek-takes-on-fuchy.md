@@ -64,7 +64,10 @@ permission (a weather fucha needs the internet, and one that reads the location 
 **A Command that calls never carries a number.** The user types a Number for it, one per Command
 that calls, when its fucha is switched on or later from *Your gigs*, and it is kept in that fucha's
 state on the phone. There is no list of Numbers to pick from: two Commands calling one SIM is a case
-nobody has, and each would only need the same digits typed twice.
+nobody has, and each would only need the same digits typed twice. **`call` is open to every fucha**,
+approved or not, like any other action: the Number the user typed is the consent
+([ADR-0011](0011-the-gate-call-is-placed-through-telecom-after-the-reply.md)), and the install screen
+says under calling that it only calls a number the user types in.
 
 **Slots are allowed** (*„obraź {imię}"*, *„pogoda w {mieście}"*), in Commands that call too: the
 fucha lists every value with its forms, and the cancel window
@@ -87,7 +90,7 @@ badge or the warning, and that even an approved fucha may contain a mistake and 
 user's own risk. Every fucha has *„Zgłoś fuchę"*, an email to the developer through the support
 hand-off with its ID and version.
 
-**Permissions can be granted per fucha or for all**, per permission: ask for each fucha (the
+**Permissions can be granted per fucha or for all**, per permission, calling among them: ask for each fucha (the
 default), allow for every fucha, or never, each with exceptions. "Allow for every fucha" covers
 approved ones only; extending it to unapproved ones is a separate option behind a dialog whose
 confirm button unlocks after ten seconds.
