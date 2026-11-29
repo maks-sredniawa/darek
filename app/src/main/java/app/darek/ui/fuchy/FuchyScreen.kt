@@ -9,6 +9,7 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -411,7 +412,27 @@ private class ReplyEditing(
 private fun FuchyUiState.replyEditing(viewModel: FuchyViewModel) =
     ReplyEditing(persona, typedReplies, playing, viewModel::typeReply, viewModel::playReply, viewModel::restoreReply)
 
-/** phase-3.md section 4: the Reply is saved as it is typed, so the editor has no *Save*. */
+/**
+ * Looks and reads as disabled while not [active], but stays enabled: Compose drops focus from a button
+ * that turns disabled, and Restore and Play turn inactive the moment they are pressed.
+ */
+@Composable
+private fun KeepsFocusButton(
+    name: AnnotatedString,
+    onClick: () -> Unit,
+    active: Boolean,
+    content: @Composable RowScope.() -> Unit,
+) {
+    val act = { if (active) onClick() }
+    val colors = ButtonDefaults.textButtonColors()
+    TextButton(
+        onClick = act,
+        colors = if (active) colors else colors.copy(contentColor = colors.disabledContentColor),
+        modifier = Modifier.named(name, act, active),
+        content = content,
+    )
+}
+
 @Composable
 private fun ReplyEditor(
     replying: Replying,
@@ -452,21 +473,18 @@ private fun ReplyEditor(
             modifier = Modifier.fillMaxWidth(),
         )
         Row(modifier = Modifier.align(Alignment.End), horizontalArrangement = Arrangement.spacedBy(Spacing.tight)) {
-            val restore = { editing.onRestore(replying) }
             val restorable = shown != replying.own(editing.persona)
-            TextButton(
-                onClick = restore,
-                enabled = restorable,
-                modifier = Modifier.named(withPhrase(R.string.reply_restore_named, phrase), restore, restorable),
+            KeepsFocusButton(
+                name = withPhrase(R.string.reply_restore_named, phrase),
+                onClick = { editing.onRestore(replying) },
+                active = restorable,
             ) {
                 Text(stringResource(R.string.reply_restore))
             }
-            val play = { editing.onPlay(replying) }
-            val playable = editing.playing == null && shown.isNotBlank()
-            TextButton(
-                onClick = play,
-                enabled = playable,
-                modifier = Modifier.named(withPhrase(R.string.reply_play_named, phrase), play, playable),
+            KeepsFocusButton(
+                name = withPhrase(R.string.reply_play_named, phrase),
+                onClick = { editing.onPlay(replying) },
+                active = editing.playing == null && shown.isNotBlank(),
             ) {
                 Text(stringResource(R.string.reply_play))
             }
