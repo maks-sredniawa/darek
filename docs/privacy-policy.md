@@ -5,7 +5,7 @@ title: Privacy Policy
 
 # Privacy Policy
 
-_Effective date: 28 November 2026_
+_Effective date: 29 November 2026_
 
 Darek is a Polish voice assistant for Android. While you have him listening, he waits for one of a
 few fixed spoken Commands, such as *"Darek, otwórz bramę"*, answers out loud, and then calls the
@@ -56,10 +56,14 @@ backup leaves it out.
   name while you may still be saying a Command. It is processed like any other sound and, like it,
   never leaves your phone.
 - **Phone calls, only to the numbers you enter.** Darek comes with no phone numbers and never reads
-  your contacts or your call log. The number you type in for a Command is kept on your phone and used
-  for one thing: placing the call that Command asks for, after Darek has said his reply and given you
-  a moment to cancel. The call goes through your phone's own calling service on your own SIM, like a
-  call you dial yourself: it appears in your phone's call log, and your mobile operator carries it.
+  your contacts or your call log. You type a number for each Command that calls, and the app asks
+  Android's permission to make phone calls when you save the first one. The number is kept on your
+  phone and used for one thing: placing the call that Command asks for, after Darek has said his
+  reply and given you a moment to cancel. If he could not say the reply out loud and his screen is
+  not in front of you, he does not call, and his notification says so. The call goes through your
+  phone's own calling service on your own SIM, like a call you dial yourself: it appears in your
+  phone's call log, and your mobile operator carries it. The number leaves your phone only as that
+  call, and in Android's own backup like every setting (below).
 - **The internet**, for the fuchy page and for a fucha you allowed it to, as described above.
 - **Notifications**, for the Listening notification, and after a restart for the one that offers to
   start Listening again.

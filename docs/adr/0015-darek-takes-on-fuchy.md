@@ -61,7 +61,10 @@ permission (a weather fucha needs the internet, and one that reads the location 
 - **its language.** Only `pl` is accepted today ([ADR-0012](0012-darek-speaks-polish-and-opens-in-polish.md));
   the field exists so a later Darek can refuse what it cannot speak.
 
-**A Command that calls never carries a number.** The user picks one of their own Numbers for it.
+**A Command that calls never carries a number.** The user types a Number for it, one per Command
+that calls, when its fucha is switched on or later from *Your gigs*, and it is kept in that fucha's
+state on the phone. There is no list of Numbers to pick from: two Commands calling one SIM is a case
+nobody has, and each would only need the same digits typed twice.
 
 **Slots are allowed** (*„obraź {imię}"*, *„pogoda w {mieście}"*), in Commands that call too: the
 fucha lists every value with its forms, and the cancel window
@@ -115,7 +118,8 @@ with it off, on a tap; *„Darek, zaktualizuj fuchy"* does it by voice. An unapp
 nowhere to update from: a newer file installs over it. A file without a valid MaksForge signature
 over an approved fucha with the same ID is a fresh install, not an update: the strong warning is
 shown, every grant is asked again, and its Commands' Numbers are cleared, so each one that calls
-stays off until the user picks a Number again. Every update passes the checks an install does
+stays off until the user types a Number again. An ordinary update keeps the Numbers of the Commands
+that still call, by ID, and drops the rest. Every update passes the checks an install does
 (signature, vocabulary, clashes), and one that adds a permission, an address or a value sent waits
 for the user.
 
