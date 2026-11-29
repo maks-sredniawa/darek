@@ -175,6 +175,7 @@ the listing.
 
 **Approximate location collected, no data shared**, since 2026-11-28 (below). Until then, from
 2026-10-31, *"No data collection declared"* and *"No data shared with third parties"*.
+Read back unchanged on 2026-11-29 with 0.16.0, which adds `CALL_PHONE` (points 3 and 4).
 
 **Re-answered 2026-11-28 for phase F's checkpoint F (0.15.0)**, sent for review and published the
 same day (managed publishing off). The answers given:
