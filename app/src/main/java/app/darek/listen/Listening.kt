@@ -399,10 +399,7 @@ class Listening(
         Log.i(VOICE_TAG, "reply end=${speak(persona, text)}")
     }
 
-    /**
-     * *Play* in the Reply editor: [persona]'s voice, loaded here when Listening has not loaded it yet,
-     * and never while Listening records ([Airtime]).
-     */
+    /** Loads [persona]'s voice here when Listening has not loaded it yet. */
     suspend fun play(
         persona: Persona,
         text: String,
