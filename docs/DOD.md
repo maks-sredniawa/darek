@@ -183,18 +183,20 @@ Console matches. A new permission, foreground service or data type is a Console 
       by hand the same day: both locales' short and full descriptions as `play-metadata.py`
       renders them, and the sixth screenshot per language, sent for review that evening
       (`store-listing.md`).
-- [ ] **In 0.16.0, phase 3's checkpoint B**: `CALL_PHONE` reaches the release. The repo half is
+- [x] **In 0.16.0, phase 3's checkpoint B**: `CALL_PHONE` reaches the release. The repo half is
       done 2026-11-29 (`play-app-content.md`'s row and Data safety re-read, the privacy policy,
       `aab-permissions.py`'s EXPECTED). Tick when the Console's Data safety is read back unchanged
       with that bundle (still no phone numbers collected or shared, `play-app-content.md` points 3
-      and 4); nothing in Play's SMS and Call Log group is declared.
-- [ ] **The 0.16.0 full description reaches the Console by hand**: no production workflow has run
+      and 4); nothing in Play's SMS and Call Log group is declared. Done
+      2026-11-29: Data safety read back unchanged with 0.16.0 (only approximate location collected).
+- [x] **The 0.16.0 full description reaches the Console by hand**: no production workflow has run
       yet, so once 0.16.0 is on internal, send both locales' rewritten full description
       (`store-listing.md`: no test-build paragraph, the gate as Darek's own fucha) as
       `play-metadata.py` renders it. The 0.18.0 garage and wicket sentence goes with it: *Bramy*
       is on the fuchy page (`maks-sredniawa/darek-fuchy#2` merged and signed, and phase 3's R3
       installed it from the live page), so the full description with that sentence is ready to
-      send. Sending it stays the owner's step, part of the pending listing submit.
+      send. Done 2026-11-29: the 0.16.0 text went for review first, then both locales' full
+      description with the garage and wicket sentence (3665 pl, 3525 en) the same evening.
 
 ## Phase F — the weather fucha from the fuchy page
 
