@@ -218,8 +218,8 @@ that calls can fire ([`DOD.md`](DOD.md)) still stand.
 **Unpacking.**
 - On the first tap of *Słuchaj*, the model is copied out of the APK into
   `noBackupFilesDir/vosk-model-small-pl-0.22.tmp/`, then renamed to the final name.
-- A directory with the final name is therefore complete. A half-finished copy is deleted and
-  redone, never loaded.
+- Every copied file is synced to disk and a `.complete` marker is written last. A folder without
+  the marker, final name or not, is deleted and copied again, never loaded.
 - A new model is a new directory name; the old one is deleted on the next unpack.
 - While it runs, the button shows *Przygotowuję…*, which also waits for the voice (section 3). R6
   reads how long the unpack takes on the test phone.
