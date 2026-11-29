@@ -1,5 +1,20 @@
 # Changelog
 
+## [0.17.0](https://github.com/maks-sredniawa/darek/compare/v0.16.0...v0.17.0) (2026-11-29)
+
+
+### Features
+
+* let the user write a Command's Reply, with Play, Restore and the characters the voice will skip ([af2ca09](https://github.com/maks-sredniawa/darek/commit/af2ca096ff8dcf2d08b6002e8a9193bec404a2d7))
+* show a first-run card on Home until Darek is configured, and Darek's own fucha on the gig page ([beb5724](https://github.com/maks-sredniawa/darek/commit/beb5724af8e6bcdd0f405180ed85600c43a03ae9))
+
+
+### Bug Fixes
+
+* drop a removed fucha's typed Replies ([346627e](https://github.com/maks-sredniawa/darek/commit/346627ee298fe7e0f48c56561632da69c1fc3459))
+* keep focus on Restore and Play when they turn inactive ([1ab6883](https://github.com/maks-sredniawa/darek/commit/1ab688371305d85e752c837f68e48dda2dec3125))
+* mark the first-run card's title as a heading for TalkBack ([60d49b6](https://github.com/maks-sredniawa/darek/commit/60d49b6d0e8694d34b212cbcf34b2e5a2eb06d1d))
+
 ## [0.16.0](https://github.com/maks-sredniawa/darek/compare/v0.15.2...v0.16.0) (2026-11-29)
 
 
