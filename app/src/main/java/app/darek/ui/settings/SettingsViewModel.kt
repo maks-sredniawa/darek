@@ -26,8 +26,7 @@ data class SettingsUiState(
     val persona: Persona = Persona.DAREK,
     val autoUpdate: Boolean = true,
     val showProfanity: Boolean = false,
-    /** A Command that calls is enabled, so a missing `CALL_PHONE` is worth a banner (phase-3.md section 2). */
-    val calls: Boolean = false,
+    val callingCommandEnabled: Boolean = false,
 )
 
 class SettingsViewModel(
@@ -45,7 +44,7 @@ class SettingsViewModel(
                 ::SettingsUiState,
             ),
             enabled.map { commands -> commands.any { it.calls } },
-        ) { state, calls -> state.copy(calls = calls) }
+        ) { state, calling -> state.copy(callingCommandEnabled = calling) }
             .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), SettingsUiState())
 
     /**

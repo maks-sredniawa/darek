@@ -75,7 +75,7 @@ fun SettingsScreen(
         modifier = modifier,
     ) { contentModifier ->
         Column(modifier = contentModifier.verticalScroll(rememberScrollState())) {
-            if (state.calls) CallBanner(state.persona)
+            if (state.callingCommandEnabled) CallBanner(state.persona)
             SectionHeader(stringResource(R.string.settings_persona))
             Row(modifier = Modifier.padding(horizontal = Spacing.base)) {
                 for (persona in Persona.entries) {
