@@ -18,6 +18,7 @@ import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.Serializable
 import java.io.File
+import java.io.FileOutputStream
 import java.io.IOException
 import java.security.PublicKey
 
@@ -82,7 +83,10 @@ class Fuchy(
             dir.mkdirs()
             val partial = File(dir, "$id.tmp")
             try {
-                partial.writeBytes(file)
+                FileOutputStream(partial).use { output ->
+                    output.write(file)
+                    output.fd.sync()
+                }
                 if (!partial.renameTo(fileOf(id))) throw IOException("could not rename $partial")
             } catch (e: IOException) {
                 partial.delete()
