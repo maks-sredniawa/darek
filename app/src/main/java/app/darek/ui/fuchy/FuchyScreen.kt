@@ -357,7 +357,7 @@ private fun offText(because: OffBecause): String =
     }
 
 @Composable
-private fun CallingRow(
+internal fun CallingRow(
     calling: Calling,
     onSetNumber: (Calling) -> Unit,
 ) {
@@ -393,7 +393,7 @@ private fun CallingRow(
 /** *Save* stays enabled: a refused Number shows its error only once it is tapped (phase-3.md section 2). */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-private fun NumberSheet(
+internal fun NumberSheet(
     ask: NumberAsk,
     persona: Persona,
     onType: (Command, String) -> Unit,
@@ -467,7 +467,7 @@ private fun Modifier.named(
         }
     }
 
-private fun Context.canCall(): Boolean =
+internal fun Context.canCall(): Boolean =
     ContextCompat.checkSelfPermission(this, Manifest.permission.CALL_PHONE) == PackageManager.PERMISSION_GRANTED
 
 // Two resources per line where the Persona is named: Polish verbs agree with her (ADR-0016).

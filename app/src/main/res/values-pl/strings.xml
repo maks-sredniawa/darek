@@ -51,6 +51,9 @@
     <string name="home_tip_ask_body">Jeśli ci się przydaje, możesz zostawić twórcy napiwek. Niczego nie odblokowuje, a na tym telefonie aplikacja więcej o to nie zapyta.</string>
     <string name="home_tip_ask_accept">Zostaw napiwek</string>
     <string name="home_tip_ask_decline">Nie, dziękuję</string>
+    <string name="home_first_run">Co ma robić Darek?</string>
+    <string name="home_first_run_daria">Co ma robić Daria?</string>
+    <string name="home_first_run_choose">Wybierz</string>
 
     <string name="action_back">Wstecz</string>
     <string name="action_cancel">Anuluj</string>
@@ -101,6 +104,7 @@
     <string name="page_update_button">Zaktualizuj</string>
     <string name="page_switch_on">Włącz w Twoich fuchach</string>
     <string name="page_switch_on_named">Włącz fuchę %1$s w Twoich fuchach</string>
+    <string name="page_built_in">Wbudowana</string>
     <string name="install_no_internet">Brak połączenia z internetem, nie udało się pobrać fuchy.</string>
     <string name="settings_auto_update">Aktualizuj fuchy automatycznie</string>
     <string name="settings_auto_update_hint">Raz dziennie i po otwarciu strony z fuchami. Aktualizacja, która chce więcej albo koliduje z inną fuchą, czeka na ciebie</string>
