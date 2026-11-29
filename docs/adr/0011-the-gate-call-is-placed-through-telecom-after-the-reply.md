@@ -16,8 +16,10 @@ premium-rate fraud, and `CALL_PHONE` is otherwise unrestricted.
 ## Decision
 
 - **Calls are placed with `TelecomManager.placeCall(tel:<number>)`**, never with an activity intent.
-- **The number is one the user typed in** for that Command. Darek ships with no number and never
-  reads contacts.
+- **The Number is one the user typed in for that Command**: each Command that calls has its own,
+  from whichever fucha holds it, Darek's own or one the user installed
+  ([ADR-0015](0015-darek-takes-on-fuchy.md)). A Command that calls with no Number is not enabled.
+  Darek ships with no number and never reads contacts.
 - **This ADR covers Commands that call.** One that only replies
   ([ADR-0013](0013-a-command-may-only-reply.md)) speaks and stops: no cancel window, no call. The
   pause while Darek speaks applies to both.
@@ -26,12 +28,14 @@ premium-rate fraud, and `CALL_PHONE` is otherwise unrestricted.
   **finished**: playback ends, synthesis or playback fails, or a watchdog of the clip's length plus
   2 s fires, so a voice that never finishes cannot leave him deaf. The Reply is also shown, on screen in phase 1 and
   in the notification from phase 2.
-- **If his voice fails** (the model does not load, or playback errors), the Reply is only shown and
-  is finished as soon as it is shown. **In phase 1** a Command that calls still dials after its
-  cancel window: Listening exists only while Darek's screen is visible, so the shown Reply is seen.
-  **Phase 2's case is open**: with the phone in a pocket a shown Reply is neither heard nor seen,
-  which the consent line below does not cover. Whether a Command that calls may dial there with a
-  Reply nobody hears is decided in phase 2, not here.
+- **If his voice fails** (the model does not load, synthesis or playback errors), the Reply is only
+  shown and is finished as soon as it is shown. **A Command that calls then dials only if Darek's
+  own screen is in the foreground when its cancel window ends**, where the shown Reply is seen.
+  Otherwise it does not dial, and the Listening notification says so: *„Nie zadzwoniłem: nie mogłem
+  powiedzieć, co robię."* With the phone in a pocket a shown Reply is neither heard nor seen, and a
+  call nobody heard announced is the silent dial the consent line below rules out. The rule reads
+  the foreground, not the user's eyes: a screen left on in a pocket with Darek in front would dial
+  ([phase-3.md](../phase-3.md), *Known gaps*).
 - A **cancel window** of about 2 s follows, in which *"stop"* or *"anuluj"*, with no name needed, or
   the notification's *Anuluj* action cancels; only then does he dial. Cancel words act on
   **partial** results: one containing *"stop"* or *"anuluj"* cancels at once, because a final result comes only
@@ -55,8 +59,9 @@ premium-rate fraud, and `CALL_PHONE` is otherwise unrestricted.
   words. It replaced a hum and two notes, by the owner's ear (2026-11-02), and unlike them it is
   speech. It is a hint that the name was heard, not a Reply: it acknowledges no Command and is no part
   of the consent above. What it costs recognition has no count: the owner tried it and called it good (phase 1's R11).
-- If `placeCall` refuses the dial, he says so (*"Nie udało się zadzwonić"*) rather than staying silent.
-  A failure after it returns (airplane mode, no SIM, no service) is the system's own in-call error;
+- If `placeCall` refuses the dial, `CALL_PHONE` among the reasons, he says so (*"Nie udało się
+  zadzwonić"*) rather than staying silent, and the Listening notification shows it too until another
+  Command fires, so a refused dial is never voice-only. A failure after it returns (airplane mode, no SIM, no service) is the system's own in-call error;
   Listening goes on either way.
 
 ## Alternatives
@@ -78,9 +83,10 @@ appears.
 
 - The test phone has no SIM, so the dial is read on the owner's phone, with the owner's go-ahead each
   time (`CLAUDE.md`, environment notes). A dial is a real gate opening.
-- Whether MIUI/HyperOS add a check of their own to `placeCall` from a background service is phase 2's
-  reading on the owner's phone. Phase 1 dials only with the app open, and only in the debug build:
-  `CALL_PHONE` reaches the release with phase 3's Number editor.
+- Whether MIUI/HyperOS add a check of their own to `placeCall` from a background service is read on
+  the owner's phone ([phase-3.md](../phase-3.md), section 1). Phase 1 dialled only with the app
+  open, and only in the debug build; `CALL_PHONE` reached the release with phase 3's checkpoint B,
+  asked when the first Number is saved.
 - The cancel window adds about 2 s between the Reply and the gate.
 - In phase 1 the in-call screen took the foreground from Darek's, so Listening ended with every
   dial. From phase 2 Listening is a service: a dial pauses it, and it listens again when the call

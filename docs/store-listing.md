@@ -441,3 +441,17 @@ If the phone lost power while Darek was setting up speech recognition, he could 
 ```
 Jeśli telefon stracił zasilanie, gdy Darek przygotowywał rozpoznawanie mowy, mógł przestać cię słyszeć i odmawiać instalacji fuch, dopóki nie wyczyszczono jego danych. Teraz sam to zauważa i przygotowuje je od nowa. Za pierwszym razem po tej aktualizacji Darek zacznie słuchać kilka sekund później.
 ```
+
+### 0.16.0 — Darek calls your gate
+
+**English** — 431/500:
+
+```
+Darek now calls your gate: in Your gigs, tap Set the number under “otwórz bramę”, type the number of your gate opener's SIM and allow calls. Then say “Darek, otwórz bramę”: he answers, waits two seconds in which “anuluj” stops him, and calls, even with the screen off. Each command that calls has its own number. If Darek can't say out loud what he is doing and his screen isn't open, he doesn't call, and the notification says so.
+```
+
+**Polish** — 468/500:
+
+```
+Darek dzwoni teraz do twojej bramy: w Twoich fuchach dotknij Ustaw numer pod „otwórz bramę”, wpisz numer karty SIM sterownika bramy i zezwól na połączenia. Potem powiedz „Darek, otwórz bramę”: odpowie, odczeka dwie sekundy, w których „anuluj” go zatrzyma, i zadzwoni, także przy wyłączonym ekranie. Każda komenda, która dzwoni, ma własny numer. Jeśli Darek nie może powiedzieć na głos, co robi, a jego ekran nie jest otwarty, nie dzwoni, a powiadomienie mówi dlaczego.
+```

@@ -25,12 +25,12 @@ Two rules keep this file honest:
 
 ## What the artifact carries
 
-Read at **versionCode 152** from a local release bundle (`./gradlew bundleRelease`, commit
-`c85e72b`, phase 2's checkpoint D, the code 0.9.0 ships) on 2026-11-12. `publish-play.yml`'s verify
-step reads the uploaded bundle again:
+Read at **versionCode 239** from a local release bundle (`./gradlew bundleRelease`, phase 3's
+checkpoint B, the code 0.16.0 ships) on 2026-11-29. `publish-play.yml`'s verify step reads the
+uploaded bundle again:
 
 ```text
-8 permissions, all accounted for; none of the 6 forbidden ones present; 0 <uses-feature> declared; 0 of the 5 activities lock their orientation, every one of them expected
+10 permissions, all accounted for; none of the 6 forbidden ones present; 1 <uses-feature> declared; 0 of the 5 activities lock their orientation, every one of them expected
 ```
 
 `RECORD_AUDIO` implies `android.hardware.microphone`, `required`, though nothing declares it: a phone
@@ -46,6 +46,7 @@ without a microphone cannot use Darek, so Play filtering it out is correct.
 | `FOREGROUND_SERVICE`, `FOREGROUND_SERVICE_MICROPHONE` | Darek | the Listening service, type `microphone` ([ADR-0010](adr/0010-listening-is-a-microphone-service-the-user-starts.md)) | the foreground-service declaration with its video (*Foreground service permissions*, below) |
 | `POST_NOTIFICATIONS` | Darek | Listening's notification, and the one after a reboot; without it Darek does not listen (ADR-0010) | a runtime permission on Android 13+, asked at the first start of Listening; not on Play's declaration list |
 | `RECEIVE_BOOT_COMPLETED` | Darek | after a reboot, a notification whose *Słuchaj* starts Listening, only if it was on (ADR-0010) | none: not on Play's declaration list. The listing names it, *Run at startup* |
+| `CALL_PHONE` | Darek | the Gate call to the Number the user typed for a Command that calls ([ADR-0011](adr/0011-the-gate-call-is-placed-through-telecom-after-the-reply.md)); in the release from phase 3's checkpoint B (0.16.0), asked when the first Number is saved | a runtime permission; not in Play's SMS and Call Log group, so no declaration (*SMS and call log permissions*, below). Data safety re-read for it: no answer moves (points 3 and 4). It implies `android.hardware.telephony`, declared `required="false"` so a phone without telephony still installs Darek |
 
 The billing library's `datatransport` dependency would upload a usage log; its upload backend is left
 out of the app (phase F's checkpoint D, reading R2: nothing connects on a fresh install). The log sits in a database,
@@ -56,13 +57,6 @@ which `backup_rules.xml` and `data_extraction_rules.xml` keep out of Auto Backup
 `REQUEST_IGNORE_BATTERY_OPTIMIZATIONS`, `CAMERA`, `USE_EXACT_ALARM`. `AD_ID` is what the
 advertising-ID answer rests on. `ACCESS_WIFI_STATE` is not listed but fails all
 the same, as any permission missing from `EXPECTED` does (ADR-0008).
-
-**Not in the artifact yet, and owed a row here the day they arrive.** The privacy policy already
-describes them, because it covers the app as it will ship; the Console is answered for the artifact
-in front of it.
-
-- **Phase 3:** `CALL_PHONE` (the Gate call, [ADR-0011](adr/0011-the-gate-call-is-placed-through-telecom-after-the-reply.md)).
-  Phase 1's checkpoint C dials from the debug build only; the release gets it with the Commands.
 
 **Two asks that are not permissions**, from phase 2: the battery-optimisation exemption and Xiaomi's
 autostart, both hand-offs to Settings (`work/`). They appear on no Play list and need no
@@ -230,8 +224,9 @@ The answer rests on one fact per route data could take:
    `INTERNET` was absent from the artifact and this one fact was most of the answer. Since then every
    request goes through `net/HttpClient`: to the fuchy page on maksforge.com, which carries nothing
    about the user, and to the addresses a fucha declared, only once the user allowed it, carrying only
-   the values its install screen named (point 7). From phase 3, when `CALL_PHONE` reaches the release,
-   one thing more leaves the phone at the app's request: the Gate call of point 4.
+   the values its install screen named (point 7). Since phase 3's checkpoint B (0.16.0) put
+   `CALL_PHONE` in the release, one thing more leaves the phone at the app's request: the Gate call
+   of point 4.
 2. **Audio is processed on the device, and that is not collection.** The bundled recogniser consumes
    the microphone frame by frame; only the text of a matched Command is kept, in memory, and audio is
    never stored or sent (ADR-0008, ADR-0009). `RECORD_AUDIO` is in the artifact from 0.3.0; re-read
@@ -242,8 +237,11 @@ The answer rests on one fact per route data could take:
    in a foreground service, and processes the same audio the same way; the boot notification and the
    tile read nothing but the app's own setting. Still no data collected and none shared. The
    Console's preview read back the same on 2026-11-13, unchanged.
-3. **The Numbers stay on the device.** The user types each one in; it is kept in DataStore and used
-   only to place that Command's call. **Auto Backup is still "no data collected"**: the platform moves
+3. **The Numbers stay on the device.** The user types each one in, per Command; it is kept in
+   DataStore with its fucha's state and used only to place that Command's call, so it leaves the
+   phone only as the call itself (point 4). Re-read 2026-11-29 against Play's definitions above for
+   0.16.0, the first release with `CALL_PHONE`: **still no phone numbers collected**, since none is
+   sent to anyone but the phone network, as a call the user asked for. **Auto Backup is still "no data collected"**: the platform moves
    the user's backup to the user's own Google account, and the developer never sees it. That is
    Android transmitting the user's backup, not the app transmitting to the developer. ⚠ Every setting
    the backup carries lands on the user's *next* phone too — ADR-0005's amendment says what that is.

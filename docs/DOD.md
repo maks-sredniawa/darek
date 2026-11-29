@@ -183,6 +183,11 @@ Console matches. A new permission, foreground service or data type is a Console 
       by hand the same day: both locales' short and full descriptions as `play-metadata.py`
       renders them, and the sixth screenshot per language, sent for review that evening
       (`store-listing.md`).
+- [ ] **In 0.16.0, phase 3's checkpoint B**: `CALL_PHONE` reaches the release. The repo half is
+      done 2026-11-29 (`play-app-content.md`'s row and Data safety re-read, the privacy policy,
+      `aab-permissions.py`'s EXPECTED). Tick when the Console's Data safety is read back unchanged
+      with that bundle (still no phone numbers collected or shared, `play-app-content.md` points 3
+      and 4); nothing in Play's SMS and Call Log group is declared.
 
 ## Phase F — the weather fucha from the fuchy page
 
@@ -231,8 +236,8 @@ Console matches. A new permission, foreground service or data type is a Console 
 **Dropped by the owner, 2026-11-29**, planning [phase 3](phase-3.md): the voice Commands work well in
 his daily use, and a new Command is a new fucha that should be simple to add, not a new round of
 readings. What stands between a misheard phrase and a call is ADR-0011's Reply and cancel window.
-The readings this section held (Daria's name and Decoys with `GATE`, the hold, R1 and R2) are no
-longer owed; Commands that call keep the hold.
+The readings this section held (Daria's name and Decoys with `GATE`, the hold, phase 1's R1 and R2)
+are no longer owed; Commands that call keep the hold.
 
 A known gap, with no reading to take: *„Co tam, mordo?"* and *„Dziś 22°C…"* still sound odd in her
 voice at every setting tried (D2). A better voice or a line of her own fixes it; phase 3's own Reply
