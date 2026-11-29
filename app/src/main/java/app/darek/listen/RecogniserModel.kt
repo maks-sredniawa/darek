@@ -23,6 +23,7 @@ object RecogniserModel {
     internal const val COMPLETE = ".complete"
     private const val PREFIX = "vosk-model-"
 
+    @Synchronized
     fun unpack(context: Context): File {
         val root = context.noBackupFilesDir
         val model = File(root, NAME)
