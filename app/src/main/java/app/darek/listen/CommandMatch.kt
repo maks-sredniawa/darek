@@ -37,10 +37,7 @@ fun reactionTo(
     }
 }
 
-/**
- * An enabled Command that calls, or any enabled Command from a fucha the user installed; Darek's own
- * Commands that only reply do not count (the owner, 2026-11-13; ADR-0015, *Consequences*).
- */
+/** *Configured* in CONTEXT.md. */
 fun configured(enabled: Collection<Command>): Boolean = enabled.any { it.calls || !it.bundled }
 
 sealed interface Reaction {
