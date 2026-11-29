@@ -250,8 +250,18 @@ Copy (English, translated per `translator-brief.md`):
 
 Copy: *„Reply"*, *„What Darek says when this Command fires"* (*Daria* when chosen), *„Play"*,
 *„Restore"*, *„Up to 200 characters."*, *„Darek will skip: {characters}"*. Accessible names, each
-with the phrase in Polish (section 2): *„Play the Reply of {command}"*, *„Restore the Reply of
-{command}"*.
+with the phrase in Polish (section 2): *„Reply of {command}"* for the field, so the name starts with
+its visible label, *„Play the Reply of {command}"*, *„Restore the Reply of {command}"*.
+
+**As built.** The Reply is saved as it is typed, so the editor has no *Save*; a blank field, or the
+fucha's own Reply typed back, is the fucha's own again. Listening reads the user's Reply when the
+Command fires, so an edit needs no restart. *Play* never speaks into an open microphone: it ends a
+recording that is only waiting, waits for a Command already being answered, and Listening records
+again after it (`Airtime`), so a Reply that says *„Darek, otwórz bramę"* cannot fire the gate. *Will
+skip* lists what the voice drops although a reader would expect it said (`%`, `@`, `é`, an emoji);
+quotes, brackets, dashes and the signs read beside a number are not listed. A Reply with nothing the
+voice can say plays nothing, and a Command that calls then follows the unheard-Reply rule (section
+2).
 
 ## 5. The first run (E)
 
