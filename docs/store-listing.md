@@ -448,3 +448,17 @@ Darek now calls your gate: in Your gigs, tap Set the number under “otwórz bra
 ```
 Darek dzwoni teraz do twojej bramy: w Twoich fuchach dotknij Ustaw numer pod „otwórz bramę”, wpisz numer karty SIM sterownika bramy i zezwól na połączenia. Potem powiedz „Darek, otwórz bramę”: odpowie, odczeka dwie sekundy, w których „anuluj” go zatrzyma, i zadzwoni, także przy wyłączonym ekranie. Każda komenda, która dzwoni, ma własny numer. Jeśli Darek nie może powiedzieć na głos, co robi, a jego ekran nie jest otwarty, nie dzwoni, a powiadomienie mówi dlaczego.
 ```
+
+### 0.17.0 — Where to start
+
+**English** — 275/500:
+
+```
+Home now asks “What should Darek do?” until he has something to do. Choose opens the gig page, where Darek's own gate sits at the top, marked Built in: tap Set the number under “otwórz bramę” and the gate works, even before the rest of the page loads or without the internet.
+```
+
+**Polish** — 293/500:
+
+```
+Ekran główny pyta teraz „Co ma robić Darek?”, dopóki Darek nie ma nic do roboty. Wybierz otwiera stronę z fuchami, na której górze jest brama samego Darka, oznaczona jako Wbudowana: dotknij Ustaw numer pod „otwórz bramę” i brama działa, także zanim wczyta się reszta strony albo bez internetu.
+```
