@@ -1,5 +1,18 @@
 # Changelog
 
+## [0.18.0](https://github.com/maks-sredniawa/darek/compare/v0.17.0...v0.18.0) (2026-11-29)
+
+
+### Features
+
+* let a fucha from outside call a Number ([141964b](https://github.com/maks-sredniawa/darek/commit/141964bdf50a7e22d1e27425710f0db2c84c683b))
+
+
+### Bug Fixes
+
+* name the built-in gate as a command on Gig permissions ([1921065](https://github.com/maks-sredniawa/darek/commit/1921065f63456b713d7a40ce02dd2c1cf3f052e1))
+* say on Gig permissions that the built-in gate stops by clearing its number ([f507083](https://github.com/maks-sredniawa/darek/commit/f50708338a34717cd1391cb08cfe61a99c7007ba))
+
 ## [0.17.0](https://github.com/maks-sredniawa/darek/compare/v0.16.0...v0.17.0) (2026-11-29)
 
 
