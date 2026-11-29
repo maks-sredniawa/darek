@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.15.2](https://github.com/maks-sredniawa/darek/compare/v0.15.1...v0.15.2) (2026-11-29)
+
+
+### Bug Fixes
+
+* serialise the model unpack so debug callers cannot race it ([6171043](https://github.com/maks-sredniawa/darek/commit/61710436140f885618ed8a08cf973e8d1021db70))
+* unpack the recogniser model again when a power cut left it half-written ([799f1df](https://github.com/maks-sredniawa/darek/commit/799f1df9aa87f6627a91d8cf3b9ada1ca547cce2))
+
 ## [0.15.1](https://github.com/maks-sredniawa/darek/compare/v0.15.0...v0.15.1) (2026-11-28)
 
 
