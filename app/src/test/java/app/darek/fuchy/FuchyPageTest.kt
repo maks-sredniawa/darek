@@ -132,6 +132,25 @@ class FuchyPageTest {
         }
 
     @Test
+    fun an_update_that_newly_calls_waits_for_the_user() =
+        runBlocking {
+            installV1()
+            val garage =
+                CommandSource(id = "garaz", phrase = "otwórz garaż", action = "call", reply = "Otwieram garaż.")
+            val calling =
+                weatherAction.copy(
+                    version = 2,
+                    permissions = weatherAction.permissions + "call",
+                    commands = weatherAction.commands + garage,
+                )
+            publish(2, signedFileOf(calling, key))
+            val check = page.checkForUpdates() as UpdateCheck.Done
+            assertEquals(listOf("pogoda"), check.updated.waiting.map { it.id })
+            assertEquals(emptyList<Fucha>(), check.updated.updated)
+            assertEquals(1, version())
+        }
+
+    @Test
     fun an_update_clashing_with_a_fucha_on_waits_and_stays_on() =
         runBlocking {
             installV1()

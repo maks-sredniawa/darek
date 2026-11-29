@@ -53,6 +53,21 @@ class ClashTest {
     }
 
     @Test
+    fun a_calling_phrase_holding_the_gate_is_never_on_beside_it() {
+        val calling =
+            accepted(
+                weather.copy(permissions = listOf("call")).withCommand(
+                    CommandSource(id = "brama-dwa", phrase = "otwórz bramę dwa", action = "call", reply = "Otwieram."),
+                ),
+            )
+        assertEquals(
+            listOf(Clash.Holds(calling.commands.single(), gate)),
+            clashes(calling, enabled).filterIsInstance<Clash.Holds>(),
+        )
+        assertEquals(listOf(ownFucha), switchingOn(calling, installed(ownFucha to true)).turnsOff)
+    }
+
+    @Test
     fun a_phrase_within_two_letters_installs_off_with_a_warning() {
         listOf("otwórz bramy", "otwórz bram", "otworz brame", "powiedz coś!").forEach { phrase ->
             val found = clashesOf(phrase).filterNot { it is Clash.NearWord }

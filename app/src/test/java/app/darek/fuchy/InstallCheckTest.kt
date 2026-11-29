@@ -55,11 +55,19 @@ class InstallCheckTest {
     }
 
     @Test
-    fun only_darek_s_own_fucha_may_call_a_number() {
+    fun a_fucha_from_outside_may_call_a_number_but_not_update_the_fuchy() {
         val call = speak.copy(id = "brama-dwa", action = "call")
         val withCall = weather.copy(permissions = listOf("call")).withCommand(call)
-        assertEquals(listOf(Refusal.OwnOnly("brama-dwa", Action.CALL)), refused(withCall))
-        assertTrue(refused(withCall).single() is Refusal.NeedsNewerDarek)
+        assertEquals(emptyList<Refusal>(), refused(withCall))
+        val fucha = accepted(withCall)
+        assertFalse(fucha.approved)
+        assertEquals(listOf(Permission.CALL), fucha.permissions)
+        assertTrue(fucha.commands.single().calls)
+
+        val update = speak.copy(id = "aktualizuj", action = "update_fuchy", reply = null)
+        val refusals = refused(weather.withCommand(update))
+        assertEquals(listOf(Refusal.OwnOnly("aktualizuj", Action.UPDATE_FUCHY)), refusals)
+        assertTrue(refusals.single() is Refusal.NeedsNewerDarek)
     }
 
     @Test
@@ -193,7 +201,6 @@ class InstallCheckTest {
                 Refusal.WrongLanguage("de"),
                 Refusal.BadAddress("http://x.example"),
                 Refusal.Undeclared("jaka-pogoda", Permission.CALL),
-                Refusal.OwnOnly("jaka-pogoda", Action.CALL),
                 Refusal.CancelWord("jaka-pogoda", "stop"),
                 Refusal.UnknownWords(listOf("pogoda")),
             ),

@@ -4,9 +4,8 @@ import app.darek.listen.Command
 
 /**
  * ADR-0015's fixed lists. A `.darek` file writes each value as its name in lower case. [Action.ownOnly]:
- * only Darek's own fucha may use it; a fucha calling a Number waits for phase 3 (`docs/PLAN.md`).
- * [Action.sends] must be declared by a fucha using it; an action that is not [Action.speaksReply]
- * builds what Darek says, so its Command needs no Reply.
+ * only Darek's own fucha may use it. [Action.sends] must be declared by a fucha using it; an action
+ * that is not [Action.speaksReply] builds what Darek says, so its Command needs no Reply.
  */
 enum class Action(
     val needs: Permission?,
@@ -15,19 +14,16 @@ enum class Action(
     val speaksReply: Boolean = true,
 ) {
     SPEAK(null),
-    CALL(Permission.CALL, ownOnly = true),
+    CALL(Permission.CALL),
     WEATHER(Permission.INTERNET, sends = SentValue.CHOSEN_CITY, speaksReply = false),
 
     /** Talks only to the fuchy page, which Darek reaches for himself (ADR-0008), so it needs no grant. */
     UPDATE_FUCHY(null, ownOnly = true, speaksReply = false),
 }
 
-/** [forFuchy]: a fucha from outside may be granted it; calling stays Darek's own until phase 3. */
-enum class Permission(
-    val forFuchy: Boolean,
-) {
-    CALL(forFuchy = false),
-    INTERNET(forFuchy = true),
+enum class Permission {
+    CALL,
+    INTERNET,
 }
 
 enum class SentValue { CHOSEN_CITY }

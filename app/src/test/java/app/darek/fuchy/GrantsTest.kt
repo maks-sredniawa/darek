@@ -55,6 +55,21 @@ class GrantsTest {
     }
 
     @Test
+    fun a_call_grant_taken_back_switches_its_fucha_off() {
+        val calling =
+            accepted(
+                weather
+                    .copy(permissions = listOf("call"), addresses = emptyList(), sends = emptyList())
+                    .withCommand(
+                        CommandSource(id = "garaz", phrase = "otwórz garaż", action = "call", reply = "Okej."),
+                    ),
+            )
+        val granted = FuchaState(on = true, granted = setOf(Permission.CALL))
+        assertTrue(isOn(calling, granted, ask))
+        assertFalse(isOn(calling, granted.copy(granted = granted.granted - Permission.CALL), ask))
+    }
+
+    @Test
     fun darek_s_own_needs_no_grant_and_is_on_until_switched_off() {
         assertTrue(isOn(ownFucha, null, defaults(GrantDefault.NEVER)))
         assertFalse(isOn(ownFucha, FuchaState(on = false), ask))
