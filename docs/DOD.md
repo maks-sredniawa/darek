@@ -230,15 +230,9 @@ Console matches. A new permission, foreground service or data type is a Console 
 
 **Dropped by the owner, 2026-11-29**, planning [phase 3](phase-3.md): the voice Commands work well in
 his daily use, and a new Command is a new fucha that should be simple to add, not a new round of
-readings. What stands between a misheard phrase and a call is ADR-0011's Reply and cancel window. The
-four readings this section held are struck, not deleted:
-
-- [x] ~~Before a Command that calls can fire under Daria, read her name and Decoys with `GATE` in the
-      grammar, against real voices, to phase 1's bar.~~ Dropped (above).
-- [x] ~~Before a Command that calls can fire under either Persona, read the hold on what it weakens
-      (ADR-0009).~~ Dropped (above); Commands that call keep the hold.
-- [x] ~~Before a Command that calls can fire, finish R1 and take R2 (`phase-1.md`, *The verdict*).~~
-      Dropped (above). R1 stopped 2026-11-02 with *„otwórz bramę"* at 8 of 9 at 0.5 m.
+readings. What stands between a misheard phrase and a call is ADR-0011's Reply and cancel window.
+The readings this section held (Daria's name and Decoys with `GATE`, the hold, R1 and R2) are no
+longer owed; Commands that call keep the hold.
 
 A known gap, with no reading to take: *„Co tam, mordo?"* and *„Dziś 22°C…"* still sound odd in her
 voice at every setting tried (D2). A better voice or a line of her own fixes it; phase 3's own Reply
