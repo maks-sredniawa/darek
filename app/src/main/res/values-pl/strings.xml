@@ -168,6 +168,7 @@
     <string name="refusal_unknown_words">Rozpoznawanie mowy nie zna tych słów: %1$s.</string>
     <string name="permission_call">Dzwonienie pod numer</string>
     <string name="permission_internet">Internet</string>
+    <string name="install_call_note">Dzwoni tylko pod numer wpisany przez ciebie.</string>
     <string name="sent_chosen_city">Wybrane przez ciebie miasto</string>
     <string name="settings_grants_hint">Czego fuchy mogą używać bez pytania</string>
     <string name="fuchy_blocked">%1$s zostaje wyłączona: Uprawnienia fuch nigdy nie pozwalają na: %2$s.</string>

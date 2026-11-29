@@ -59,7 +59,7 @@ class GrantsViewModel(
             tookBack,
         ) { installed, defaults, confirming, tookBack ->
             val permissions =
-                Permission.entries.filter { it.forFuchy }.map { permission ->
+                Permission.entries.map { permission ->
                     PermissionGrants(
                         permission,
                         defaults.defaultFor(permission),

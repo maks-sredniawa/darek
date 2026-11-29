@@ -132,6 +132,12 @@ fun Permission.labelRes(): Int =
         Permission.INTERNET -> R.string.permission_internet
     }
 
+fun Permission.noteRes(): Int? =
+    when (this) {
+        Permission.CALL -> R.string.install_call_note
+        Permission.INTERNET -> null
+    }
+
 /** *Kraków, Małopolskie, Polska*: the name, region and country, as the geocoding search gave them. */
 fun City.label(): String = listOfNotNull(name, region).joinToString(", ")
 

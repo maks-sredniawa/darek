@@ -152,7 +152,11 @@ private fun Plan(
     }
 
     Section(R.string.install_does, fucha.commands.map { stringResource(R.string.install_command, it.spoken(persona)) })
-    Section(R.string.install_permissions, fucha.permissions.map { stringResource(it.labelRes()) })
+    Section(
+        R.string.install_permissions,
+        fucha.permissions.map { stringResource(it.labelRes()) },
+        notes = fucha.permissions.map { permission -> permission.noteRes()?.let { stringResource(it) } },
+    )
     Section(R.string.install_addresses, fucha.addresses, monospace = true)
     Section(R.string.install_sends, fucha.sends.map { stringResource(it.labelRes()) })
 
@@ -187,6 +191,7 @@ private fun Section(
     title: Int,
     lines: List<String>,
     monospace: Boolean = false,
+    notes: List<String?> = emptyList(),
 ) {
     Text(
         stringResource(title),
@@ -194,12 +199,15 @@ private fun Section(
         color = MaterialTheme.colorScheme.primary,
         modifier = Modifier.padding(top = Spacing.base).semantics { heading() },
     )
-    (lines.ifEmpty { listOf(stringResource(R.string.install_nothing)) }).forEach {
+    (lines.ifEmpty { listOf(stringResource(R.string.install_nothing)) }).forEachIndexed { index, line ->
         Text(
-            it,
+            line,
             style = MaterialTheme.typography.bodyLarge,
             fontFamily = if (monospace && lines.isNotEmpty()) FontFamily.Monospace else null,
         )
+        notes.getOrNull(index)?.let {
+            Text(it, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        }
     }
 }
 

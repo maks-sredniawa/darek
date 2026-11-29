@@ -89,6 +89,30 @@ class NumberTest {
     }
 
     @Test
+    fun a_fucha_from_outside_that_calls_is_enabled_only_granted_and_with_its_own_number() {
+        val garage = CommandSource(id = "garaz", phrase = "otwórz garaż", action = "call", reply = "Otwieram garaż.")
+        val outside =
+            accepted(
+                weather
+                    .copy(id = "bramy", permissions = listOf("call"), addresses = emptyList(), sends = emptyList())
+                    .withCommand(garage),
+            )
+
+        fun enabled(state: FuchaState) =
+            listenFor(listOf(Installed(outside, isOn(outside, state, emptyMap()), state))).enabled.map { it.id }.toSet()
+
+        val number = mapOf("garaz" to "600700800")
+        val granted = setOf(Permission.CALL)
+        assertEquals(setOf("garaz"), enabled(FuchaState(on = true, granted = granted, numbers = number)))
+        assertEquals(emptySet<String>(), enabled(FuchaState(on = true, granted = granted)))
+        assertEquals(emptySet<String>(), enabled(FuchaState(on = true, numbers = number)))
+        assertEquals(
+            emptySet<String>(),
+            enabled(FuchaState(on = true, granted = granted, numbers = mapOf("gate" to "1"))),
+        )
+    }
+
+    @Test
     fun the_number_dialled_is_the_firing_command_s_own() {
         val states = mapOf(numbered("bramy", "garage" to "111", "wicket" to "222"))
         assertEquals("111", states.numberFor(bramy.commands[0]))

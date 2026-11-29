@@ -86,11 +86,17 @@ class PageTest {
     fun an_unknown_or_own_only_action_needs_a_newer_darek() {
         val rows =
             pageRows(
-                listOf(listing("a", actions = listOf("teleport")), listing("b", actions = listOf("call"))),
+                listOf(listing("a", actions = listOf("teleport")), listing("b", actions = listOf("update_fuchy"))),
                 emptyList(),
                 showProfanity = false,
             )
         assertEquals(listOf(Offer.NeedsNewerDarek, Offer.NeedsNewerDarek), rows.map { it.offer })
+    }
+
+    @Test
+    fun a_fucha_that_calls_is_offered_like_any_other() {
+        val rows = pageRows(listOf(listing("bramy", actions = listOf("speak", "call"))), emptyList(), false)
+        assertEquals(Offer.Install, rows.single().offer)
     }
 
     @Test
@@ -120,6 +126,7 @@ class PageTest {
         assertTrue(updateWaits(old.copy(permissions = emptyList()), fucha(version = 2)))
         assertTrue(updateWaits(old.copy(sends = emptyList()), fucha(version = 2)))
         assertTrue(updateWaits(old, fucha(version = 2, approved = false)))
+        assertTrue(updateWaits(old, fucha(version = 2, permissions = old.permissions + Permission.CALL)))
     }
 
     @Test
