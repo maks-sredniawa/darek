@@ -347,4 +347,25 @@ it gets the page's usual *Switch it on in Your gigs*, since the page has no swit
 | R1 | A: the background dial on HyperOS (section 1) | `adb logcat -s DarekListen`, `adb shell dumpsys telecom` | *(not yet taken)* |
 | R2 | A stranger's path on a fresh emulator: card → Fuchy page → *Set the number* on *otwórz bramę* → Number → `CALL_PHONE` → the phrase → `cancel window=DIAL` | `emulator-test`, the phrase by `injectAudio` | *(not yet taken)* |
 | R3 | A fucha that calls, from the page, on an emulator: grant, Number, its phrase dials | the same | *(not yet taken)* |
-| R4 | Your own Reply under both Personas, with digits in it | the same, `DarekVoice` | *(not yet taken)* |
+| R4 | Your own Reply under both Personas, with digits in it | the same, `DarekVoice`; the speaker by gRPC `streamAudio`, read back with the host's `vosk` | **Pass** on `pixel-api36`: *„Brama otwarta o 7:30, numer 12."* on *powiedz coś*, no *will skip* line; *Play* said *„brama otwarta o siódmej trzydzieści numer dwanaście"* as Darek (f0 ≈ 110 Hz) and as Daria (≈ 218 Hz); the phrase by voice spoke it and Home showed it (2026-11-29) |
+| R5 | *Play* never speaks into an open microphone: Listening on, *powiedz coś*'s Reply *„Darek, powiedz coś."*, *Play* | `dumpsys audio` (recording and playback events), `DarekListen`, the phrase by `injectAudio` after | **Pass** on `pixel-api36`: the recording stopped before *Play* spoke and started again 11 ms after it ended, nothing fired; the phrase said next fired at once (2026-11-29) |
+
+**R4, the lines.** `persona=DAREK`, then *Play*: `rec stop` 19:00:29.355, `player started`
+29.555, `stopped` 32.671; `vosk` free heard *gama otwartość siedem trzydzieści numer dwanaście*,
+and against a grammar also holding *siedem* and *siódma* it chose *siódmej*; a second take, free,
+gave *brama otwarta o siódmej trzydzieści numer dwanaście*. Then `persona=DARIA ready=785ms`,
+the hint *„Co Daria mówi…"*, *Play*: `player started` 19:02:14.695, `stopped` 18.108; `vosk`
+free: the same seven words, conf 1.00. Back on Darek, the phrase injected:
+`reaction=SAY_SOMETHING`, `reply reaction=SAY_SOMETHING end=MARKER` after 3 s (the fucha's own
+*„Co tam, mordo?"* takes 1.2 s), Home's last Reply *„Brama otwarta o 7:30, numer 12."*, and the
+speaker said the same seven words. It was heard 13 s after it was sent: the emulator had queued
+the stream through the *Play*s before it. The Play path writes nothing to `DarekVoice`; the
+speaker and `dumpsys audio` are what read it.
+
+**R5, the lines.** `rec stop riid:199` 19:04:49.523 → `player piid:207 … USAGE_ASSISTANT
+started` 49.650 → `stopped` 51.470 → `rec update riid:215` 51.481; `DarekListen` empty; the
+speaker: *darek powiedz coś*. The phrase injected at 19:05:19.712: `reaction=SAY_SOMETHING`
+21.331, its Reply between `rec stop` 21.330 and `rec update` 23.138, no second reaction. Each
+*Play* in R4 kept the same order. An emulator has no path from speaker to microphone, so the
+reading is the microphone closed, not an echo ignored; a phrase injected during *Play* is queued
+by the emulator and heard after it, so none was.
