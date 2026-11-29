@@ -85,13 +85,13 @@ close. Whenever `APP_SCHEMA_VERSION` changes, all five hold before the release g
       serves it. Play requires a *hosted* URL, and an offline app has no server of its own.
       2026-10-31: written for Darek as it will ship; Pages serves `docs/` (both URL forms return 200).
       Ticked once the merge is read live at `https://maksforge.com/darek/privacy-policy`.
-- [ ] **Answer the Console's App content pages and write [`play-app-content.md`](play-app-content.md)
+- [x] **Answer the Console's App content pages and write [`play-app-content.md`](play-app-content.md)
       in the same sitting** — the reasons are in front of you then and gone a week later. It moves in
       the same commit as the privacy policy, every time.
       2026-10-31: every page answered and recorded, the **content rating** last (submitted 21:43, IARC
       *Completed*: PEGI 3, ESRB Everyone, USK 0, Brazil 14+, *In-app purchases*). Sent for review
-      2026-10-31 with the listing and Alpha 0.2.0. Still open: re-read *Target audience and content*
-      now that a rating exists, as `play-app-content.md` asks.
+      2026-10-31 with the listing and Alpha 0.2.0. 2026-11-29: *Target audience and content* re-read
+      with the rating in place; the under-13 block is gone and the answer stays 18 and over.
 - [ ] **`LICENSE` and `README.md`.** Bootstrap wrote a source-available notice and a *Contributing*
       that refuses pull requests, or with `--licence reserved` a notice that grants nothing and a
       placeholder. Keep both or replace both; they must agree.

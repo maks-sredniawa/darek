@@ -7,9 +7,11 @@ memory a year from now is how a true answer turns false.
 
 **Status:** answered 2026-10-31 with managed publishing on. The content rating was submitted the same
 evening and IARC's ratings are in (below). **Sent for review 2026-10-31**, together with the listing
-and the first closed release, Alpha 0.2.0 (versionCode 31). Still owed: the re-read of *Target
-audience and content* (below). Managed publishing is off as of 2026-11-28, as the Console's
-Publishing overview read then.
+and the first closed release, Alpha 0.2.0 (versionCode 31). Managed publishing is off as of
+2026-11-28, as the Console's Publishing overview read then. Phase F's re-answers (Data safety and the
+content rating) were sent for review on 2026-11-28, and on 2026-11-29 *Submission activity* showed
+both *App Content* submissions *Published*. *Target audience and content* was re-read on 2026-11-29
+(below).
 
 Two rules keep this file honest:
 
@@ -36,7 +38,7 @@ without a microphone cannot use Darek, so Play filtering it out is correct.
 
 | Permission | Whose | What it is for | Console consequence |
 | --- | --- | --- | --- |
-| `RECORD_AUDIO` | Darek | *Słuchaj*: the bundled recogniser hears the Commands, only while Listening is on ([ADR-0009](adr/0009-commands-are-recognised-offline-against-a-grammar-with-decoys.md)) | a runtime permission, asked after the in-app disclosure; Data safety still *no data collected* (point 2). Not on Play's declaration list |
+| `RECORD_AUDIO` | Darek | *Słuchaj*: the bundled recogniser hears the Commands, only while Listening is on ([ADR-0009](adr/0009-commands-are-recognised-offline-against-a-grammar-with-decoys.md)) | a runtime permission, asked after the in-app disclosure; in Data safety audio is not collected (point 2). Not on Play's declaration list |
 | `INTERNET` | Darek | the fuchy page on maksforge.com, and the addresses a fucha declares once the user allows it, every request through `net/HttpClient` ([ADR-0008](adr/0008-darek-connects-only-where-the-user-can-see.md)); from phase F's checkpoint D | not on Play's declaration list; *Data safety* re-answered with checkpoint F (below) |
 | `ACCESS_NETWORK_STATE` | Play Billing's `datatransport` | read before its log upload, whose backend is removed, so it uploads nothing (ADR-0008) | none |
 | `com.android.vending.BILLING` | Play Billing Library | the tip ([ADR-0007](adr/0007-the-tip-is-a-play-billing-consumable-that-unlocks-nothing.md)): IPC to the Play app's billing service | none: not on Play's declaration list. The listing shows *Contains in-app purchases* once products exist |
@@ -109,7 +111,8 @@ has been pressed.
 **Re-submitted 2026-11-28 for phase F's checkpoint F (0.15.0)** and sent for review from Publishing
 overview the same evening. The ratings IARC returned are unchanged: PEGI 3, ESRB Everyone, USK all
 ages, the *3* level elsewhere, Brazil 14+ for the tip; the summary now adds *App features or promotes
-online content*. The questionnaire's sections and the answers given, in its own wording:
+online content*. Google's review of it passed: *Submission activity* lists it *Published* (App
+Content, 2026-11-28 21:00). The questionnaire's sections and the answers given, in its own wording:
 
 - *Downloaded app* — "Does the app contain any ratings-relevant content (e.g. sex, violence,
   language) downloaded as part of the app package (code, assets)?" **No.**
@@ -149,8 +152,10 @@ Rests on: Darek is for adults who own a gate opener, and any age band under 18 b
 policy and its design and SDK requirements. The Console showed only *Target age* and the summary for
 this answer; *App details*, *Ads* and *Store presence* asked nothing. Would change: lowering it.
 
-⚠ The page said the under-13 bands were blocked because *"your app's ESRB rating is set to Teen or
-higher"*, before any rating existed. Re-read this page once the content rating is submitted.
+On 2026-10-31 the page said the under-13 bands were blocked because *"your app's ESRB rating is set
+to Teen or higher"*, before any rating existed. **Re-read 2026-11-29**, with the rating at ESRB
+Everyone: every band is now selectable and the message is gone. The answer stays *18 and over*, the
+minors restriction still unticked, and nothing was saved.
 
 ## News app
 
