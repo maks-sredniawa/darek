@@ -6,13 +6,7 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 
-/**
- * Listening's turns and the Reply editor's *Play* never overlap, so the microphone is never open while
- * *Play* speaks: a Reply that says *„Darek, otwórz bramę"* must not fire the gate. A turn is one
- * recording and what Darek says after it, the cancel window included; *Play* ends a recording that
- * is only waiting ([playWanted]), waits for a turn that has already heard something, and holds the
- * next one back until it has finished.
- */
+/** Listening's turns and *Play* never overlap, so a Reply can't fire its own Command (phase-3.md section 4). */
 class Airtime {
     private val turns = Mutex()
     private val plays = MutableStateFlow(0)
