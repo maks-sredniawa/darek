@@ -65,9 +65,9 @@ end in an outgoing call to the typed Number, and does *„anuluj"* in the window
 **In:** a Number per Command that calls, typed when its fucha is switched on or from *Set the
 number*, and kept in its fucha's state; `CALL_PHONE` in the release, asked when the first Number is
 saved; the debug Number field and its store removed; a fucha from outside may call; ADR-0011's
-unheard-Reply rule decided and built; the user's own Reply for every Command whose Reply is spoken; the first-run card and Darek's own fucha on
-the Fuchy page; the first approved fucha that calls, in `darek-fuchy`; the privacy policy, Data
-safety and the listing for the call.
+unheard-Reply rule decided and built; the user's own Reply for every Command whose Reply is spoken;
+the first-run card and Darek's own fucha on the Fuchy page; the first approved fucha that calls, in
+`darek-fuchy`; the privacy policy, Data safety and the listing for the call.
 
 **Not in, and each with a reason rather than a phase:**
 
