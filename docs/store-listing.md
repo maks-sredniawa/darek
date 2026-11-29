@@ -449,16 +449,16 @@ Darek now calls your gate: in Your gigs, tap Set the number under “otwórz bra
 Darek dzwoni teraz do twojej bramy: w Twoich fuchach dotknij Ustaw numer pod „otwórz bramę”, wpisz numer karty SIM sterownika bramy i zezwól na połączenia. Potem powiedz „Darek, otwórz bramę”: odpowie, odczeka dwie sekundy, w których „anuluj” go zatrzyma, i zadzwoni, także przy wyłączonym ekranie. Każda komenda, która dzwoni, ma własny numer. Jeśli Darek nie może powiedzieć na głos, co robi, a jego ekran nie jest otwarty, nie dzwoni, a powiadomienie mówi dlaczego.
 ```
 
-### 0.17.0 — Where to start
+### 0.17.0 — Where to start, and replies of your own
 
-**English** — 275/500:
-
-```
-Home now asks “What should Darek do?” until he has something to do. Choose opens the gig page, where Darek's own gate sits at the top, marked Built in: tap Set the number under “otwórz bramę” and the gate works, even before the rest of the page loads or without the internet.
-```
-
-**Polish** — 293/500:
+**English** — 338/500:
 
 ```
-Ekran główny pyta teraz „Co ma robić Darek?”, dopóki Darek nie ma nic do roboty. Wybierz otwiera stronę z fuchami, na której górze jest brama samego Darka, oznaczona jako Wbudowana: dotknij Ustaw numer pod „otwórz bramę” i brama działa, także zanim wczyta się reszta strony albo bez internetu.
+Home now asks “What should Darek do?” until he has something to do, and Choose opens the gig page, where Darek's own gate sits at the top, marked Built in: tap Set the number under “otwórz bramę”. In Your gigs you can also write what Darek says when a command fires: type your reply, tap Play to hear it, or Restore to bring back his own.
+```
+
+**Polish** — 401/500:
+
+```
+Ekran główny pyta teraz „Co ma robić Darek?”, dopóki Darek nie ma nic do roboty, a Wybierz otwiera stronę z fuchami, na której górze jest brama samego Darka, oznaczona jako Wbudowana: dotknij Ustaw numer pod „otwórz bramę”. W Twoich fuchach możesz też napisać, co Darek mówi, gdy komenda zadziała: wpisz swoją odpowiedź, dotknij Odtwórz, żeby jej posłuchać, albo Przywróć, żeby wrócić do jego własnej.
 ```
