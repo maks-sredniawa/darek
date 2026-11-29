@@ -364,7 +364,8 @@ First boot: `reaction=bramy/garage` 18:33:01.481, `reply … end=MARKER` 02.860,
 open startup=6ms` 02.865, `cancel window=DIAL` 04.903, `paused for a call` 05.719;
 `dumpsys telecom`: `CallTC@1 (MO - outgoing)`, `CREATED (com.maksforge.darek.debug…)` 04.917,
 `To address: tel:*********`; hung up, the call log read `number=123456789, type=2` and
-`DarekListen` `call ended, listening again`. Second boot: `reaction=bramy/garage` 18:30:19.120,
+`DarekListen` `call ended, listening again`. Second boot, whose times read earlier because the
+emulator's clock restarts near 18:27 on every boot: `reaction=bramy/garage` 18:30:19.120,
 `cancel window open` 20.136, *„anuluj"*, `cancel window=CANCELLED` 21.188; no `MO` entry and no
 new call-log row ten seconds on. Two *anuluj* on the first boot came too late and dialled: in
 its default mode the emulator queues the stream while the guest is not recording, so the lag
