@@ -257,6 +257,8 @@
     <string name="grants_all_body">This includes gigs MaksForge has not approved: anyone can make one and send it to you. They would get it without being asked.</string>
     <string name="grants_all_confirm">Allow every gig</string>
     <string name="grants_all_confirm_wait">Allow every gig (%1$d)</string>
+    <!-- Under the calling section of Gig permissions. %1$s is the built-in Command's Polish phrase. -->
+    <string name="grants_call_own">This does not cover the built-in “%1$s”: to switch it off, clear its number in Your gigs.</string>
     <string name="refusal_undeclared_value">The command “%1$s” sends a value the gig does not declare: %2$s.</string>
     <!-- shared:support begin. Synced into every app by android-starter's scripts/sync-support.py:
          change it there, never in an app. -->
