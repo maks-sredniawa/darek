@@ -427,3 +427,17 @@ Fixes in how the app is built and checked; nothing you see or hear changes.
 ```
 Poprawki w tym, jak aplikacja jest budowana i sprawdzana; nic, co widzisz ani słyszysz, się nie zmienia.
 ```
+
+### 0.15.2 — Speech recognition repairs itself
+
+**English** — 292/500:
+
+```
+If the phone lost power while Darek was setting up speech recognition, he could stop hearing you and refuse to install gigs until his data was cleared. He now notices this and sets it up again by himself. The first time Darek listens after this update, he takes a few seconds longer to start.
+```
+
+**Polish** — 298/500:
+
+```
+Jeśli telefon stracił zasilanie, gdy Darek przygotowywał rozpoznawanie mowy, mógł przestać cię słyszeć i odmawiać instalacji fuch, dopóki nie wyczyszczono jego danych. Teraz sam to zauważa i przygotowuje je od nowa. Za pierwszym razem po tej aktualizacji Darek zacznie słuchać kilka sekund później.
+```
